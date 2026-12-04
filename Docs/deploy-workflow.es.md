@@ -114,9 +114,9 @@ El workflow de deploy ahora espera estos secrets o variables en `portfolio`:
 
 ## Releases versionadas
 
-La versión del paquete (`package.json` y lockfile) y las notas en ambos idiomas (`Docs/releases/vX.Y.Z.es.md` y `Docs/releases/vX.Y.Z.md`) se preparan en una rama de trabajo con un PR hacia `dev`. La promoción es un pull request de `dev` a `main` (ver [integración de pull requests](#integración-de-pull-requests)).
+La versión del paquete (`package.json` y lockfile) y las notas en ambos idiomas (`Docs/releases/vX.Y.Z.es.md` y `Docs/releases/vX.Y.Z.md`) se preparan en una rama `release/X.Y.Z` (sin `v`) con un pull request hacia `main`. La CI comprueba esa coherencia con `node scripts/release.mjs check release/X.Y.Z`.
 
-Al integrar en `main` un pull request del propio repositorio que cambia la versión, `release.yml` crea el tag anotado `vX.Y.Z` sobre el merge commit y publica la release de GitHub `Portfolio vX.Y.Z`, con las notas en español y marcada como la última. No publica si la versión baja, ni si no cambia y ya tiene tag en otra revisión. Una versión sin tag sale con el siguiente pull request integrado en `main`; si la publicación falla después de crear el tag, se completa volviendo a ejecutar esa corrida. Falla sin publicar si faltan esas notas, si una rama `release/` no coincide con la versión o si el tag ya existe en otra revisión.
+Al integrar ese pull request, `release.yml` valida el merge commit, crea el tag anotado `vX.Y.Z` y publica la release de GitHub `Portfolio vX.Y.Z`, con las notas en español y marcada como la última. No mueve ni duplica tags: si ya está publicada no hace nada, y si la publicación quedó a medias se completa volviendo a ejecutar el workflow sobre `main`. Falla si el commit no es el merge de `release/X.Y.Z`, si faltan las notas o si el tag apunta a otra revisión.
 
 La release se publica al integrar, sin esperar el deploy: la validación de producción es posterior y un problema se corrige con un revert o una versión nueva. El deploy de Firebase y la sincronización de `dev` corren de manera independiente con el push a `main`.
 
@@ -126,7 +126,7 @@ El generador del conocimiento del chat resuelve los enlaces de proyectos contra 
 
 ## Validación continua
 
-`ci.yml` corre en pull requests y pushes hacia `dev` y `main`, sin secretos y separado del deploy. Usa Node 22, las dependencias de los lockfiles, caché de npm y cancela las ejecuciones reemplazadas de un mismo pull request; cada push se valida por separado.
+`ci.yml` corre en los pull requests hacia `dev` y `main` y en los push a `dev`, sin secretos; en `main` la invocan `build-and-deploy.yml` y `release.yml` sobre el commit integrado. Usa Node 22, las dependencias de los lockfiles y caché de npm, y cancela las ejecuciones reemplazadas de un mismo pull request. En los pull requests hacia `dev` revisa las dependencias nuevas.
 
 | Job       | Contenido                                                                                            |
 | --------- | ---------------------------------------------------------------------------------------------------- |
@@ -135,7 +135,7 @@ El generador del conocimiento del chat resuelve los enlaces de proyectos contra 
 | `browser` | sobre ese mismo build: HTML prerenderizado sin JavaScript, contrato de Hosting y Playwright Chromium |
 | `verify`  | exige que los tres anteriores terminen bien                                                          |
 
-Las reglas de `dev` y `main` exigen `verify` y el check `CodeRabbit`; se configuran en GitHub, no en el repositorio. Ver [integración de pull requests](#integración-de-pull-requests).
+Las reglas de `dev` y `main` exigen `verify`, `branch-policy` y el check `CodeRabbit`; se configuran en GitHub, no en el repositorio. `branch-policy.yml` admite `feat/*` y `fix/*` hacia `dev` y solo `release/X.Y.Z` hacia `main`. Ver [integración de pull requests](#integración-de-pull-requests).
 
 El build y los tests unitarios cargan `e2e/support/offline-build.cjs`, que rechaza conexiones no locales y responde la hoja de Google Fonts con `e2e/fixtures/google-fonts.css`; si cambian las fuentes hay que actualizar esa copia. Las pruebas de navegador usan el emulador de Firebase Hosting con el proyecto `demo-portfolio`, interceptan la API y no resuelven nombres externos.
 
@@ -162,7 +162,7 @@ Para integrar un pull request: revisarlo, comprobar que GitHub habilita **Merge 
 Reglas de `dev` y `main`, sin bypass para nadie:
 
 - Solo pull requests: sin push directo, force push ni borrado.
-- `verify` (GitHub Actions) y `CodeRabbit` aprobados sobre una rama actualizada respecto del destino.
+- `verify`, `branch-policy` (GitHub Actions) y `CodeRabbit` aprobados sobre una rama actualizada respecto del destino.
 - Conversaciones de revisión resueltas. No se exige aprobación de otra persona.
 - Único método de integración: merge commit.
 
@@ -183,17 +183,17 @@ Después de cada push a `main`, `sync-dev.yml` abre un pull request desde `fix/s
 
 La corrida falla e informa el pull request en su resumen si hay conflictos, falla `verify` o `CodeRabbit`, quedan conversaciones sin resolver, el pull request se cierra, no se puede leer su estado o sus conversaciones, comparar o actualizar la rama, activar el auto-merge, o no se integra dentro del plazo (80 lecturas cada 30 segundos, con un máximo de 50 minutos para el job). Si el auto-merge ya estaba activado y la rama está al día, GitHub integra cuando se corrige la causa. Si la rama quedó atrasada o el auto-merge no llegó a activarse, volver a ejecutar el workflow retoma el pull request mientras `main` no haya avanzado.
 
-Usa `DEV_SYNC_PAT`, con escritura de contenido y de pull requests, para crear el pull request, activar el auto-merge y actualizar la rama: con `GITHUB_TOKEN`, la CI quedaría esperando aprobación manual. El estado se lee con `GITHUB_TOKEN`. Si `main` trae cambios en `.github/workflows/` que `dev` no tiene, el token necesita además escritura de workflows. Mientras `dev` no contenga `main`, un pull request de `dev` a `main` queda desactualizado y no se puede integrar.
+Usa `DEV_SYNC_PAT`, con escritura de contenido y de pull requests, para crear el pull request, activar el auto-merge y actualizar la rama: con `GITHUB_TOKEN`, la CI quedaría esperando aprobación manual. El estado se lee con `GITHUB_TOKEN`. Si `main` trae cambios en `.github/workflows/` que `dev` no tiene, el token necesita además escritura de workflows. Mientras `dev` no contenga `main`, un pull request hacia `main` queda desactualizado y no se puede integrar.
 
 ## Revisión vigente, reintentos y rollback
 
 Solo la cabeza de `main` publica. `scripts/current-revision.mjs` la consulta en la API de GitHub al decidir el deploy y otra vez justo antes de Firebase, `process-release` y `publish-chat-knowledge`. Si la revisión quedó atrás o GitHub no la confirma, el job falla sin ejecutar ese efecto ni los que dependen de él. La comprobación no es atómica con el efecto; las publicaciones están serializadas, de modo que la corrida de la revisión nueva se ejecuta después.
 
-Para reintentar: usar **Run workflow** sobre `main`, o volver a ejecutar la corrida de la cabeza actual. Una corrida anterior falla a propósito. Si `main` avanzó durante una corrida, la siguiente completa lo pendiente.
+Para reintentar: usar **Run workflow** sobre `main`, o **Re-run all jobs** en la corrida de la cabeza actual (re-ejecutar solo los jobs fallidos falla a propósito: la publicación se arma de nuevo en cada intento). Una corrida anterior falla a propósito. Si `main` avanzó durante una corrida, la siguiente completa lo pendiente.
 
 Para volver atrás:
 
-1. Revertir el cambio en `main` mediante un PR. El revert es una cabeza nueva y se publica por el camino normal.
+1. Revertir el cambio con una versión nueva (`release/X.Y.Z` hacia `main`). El revert es una cabeza nueva y se publica por el camino normal.
 2. No revertir el soporte de `#email=` en la baja (`src/index.html` y la página de baja): los avisos ya enviados usan ese enlace.
 3. El rollback desde la consola de Firebase es solo una medida de emergencia para el sitio: restaura también la marca de publicación y la ejecución programada volverá a desplegar `main`. Completar el revert antes de esa ejecución o deshabilitar el workflow mientras tanto. No revierte avisos ni conocimiento del chat, y no debe elegir una versión sin soporte de `#email=`.
 

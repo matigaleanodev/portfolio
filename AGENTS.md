@@ -23,6 +23,12 @@ Si existe un workspace con AGENTS.md en los directorios padre, leerlo explícita
 - npm run build:diagrams regenera diagramas solo ante cambios intencionales de sus fuentes.
 - Mantener specification, manifest, HTML y PNG sincronizados al regenerar diagramas.
 
+## Ramas, CI y releases
+
+- `dev` y `main` requieren PR, los checks `verify`, `branch-policy` y `CodeRabbit`, conversaciones resueltas y merge commit. `feat/*` y `fix/*` salen de `dev`; a `main` solo llega `release/X.Y.Z`. Sin push directo, force-push ni borrado.
+- En `release/X.Y.Z`: `npm version X.Y.Z --no-git-tag-version --allow-same-version`, notas en `Docs/releases/vX.Y.Z.es.md` y `vX.Y.Z.md`, y `node scripts/release.mjs check release/X.Y.Z`.
+- Al integrar en `main`: `release.yml` publica, `build-and-deploy.yml` valida y despliega, `sync-dev.yml` reconcilia `dev`. Detalle en Docs/deploy-workflow.
+
 ## Restricciones
 
 - Integrar solo por PR con el merge nativo de GitHub (ver Docs/deploy-workflow). No activar auto-merge hacia main sin autorización expresa del propietario: integrar en main despliega.

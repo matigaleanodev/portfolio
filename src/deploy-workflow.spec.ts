@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const workflow = readFileSync(join(process.cwd(), '.github/workflows/deploy-firebase.yml'), 'utf8');
+const workflow = readFileSync(
+  join(process.cwd(), '.github/workflows/build-and-deploy.yml'),
+  'utf8',
+);
 const step = (name: string) =>
   workflow.split(/\n(?= {6}- name: )/).find((block) => block.includes(`- name: ${name}\n`)) ?? '';
 
@@ -73,8 +76,20 @@ describe('workflow de publicación', () => {
     expect(step('Build Angular app')).toContain('run: npm run build:app');
   });
 
-  it('no concede más que lectura y OIDC, ni deja el token en el checkout', () => {
-    expect(workflow).toContain('permissions:\n  contents: read\n  id-token: write\n\n');
-    expect(step('Checkout repository')).toContain('persist-credentials: false');
+  it('concede OIDC solo al job que despliega, sin dejar el token en el checkout', () => {
+    expect(workflow).toContain('permissions:\n  contents: read\n\n');
+    const [before, deploy] = workflow.split('\n  deploy:\n');
+    expect(before).not.toContain('id-token');
+    expect(before).not.toContain('secrets.');
+    expect(deploy).toContain('id-token: write');
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(
+      workflow.match(/actions\/checkout@/g)!.length,
+    );
+  });
+
+  it('despliega solo después de validar el mismo commit', () => {
+    expect(workflow).toContain('uses: ./.github/workflows/ci.yml');
+    expect(workflow).toContain('  build:\n    needs: validate\n');
+    expect(workflow).toContain('  deploy:\n    needs: build\n');
   });
 });
