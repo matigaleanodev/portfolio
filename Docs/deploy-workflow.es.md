@@ -135,7 +135,7 @@ El generador del conocimiento del chat resuelve los enlaces de proyectos contra 
 | `browser` | sobre ese mismo build: HTML prerenderizado sin JavaScript, contrato de Hosting y Playwright Chromium |
 | `verify`  | exige que los tres anteriores terminen bien                                                          |
 
-Las reglas de `dev` y `main` exigen `verify`, `branch-policy` y el check `CodeRabbit`; se configuran en GitHub, no en el repositorio. `branch-policy.yml` admite `feat/*` y `fix/*` hacia `dev` y solo `release/X.Y.Z` hacia `main`. Ver [integración de pull requests](#integración-de-pull-requests).
+Las reglas de `dev` y `main` exigen `verify` y `branch-policy`; se configuran en GitHub, no en el repositorio. `branch-policy.yml` admite `feat/*` y `fix/*` hacia `dev` y solo `release/X.Y.Z` hacia `main`. Ver [integración de pull requests](#integración-de-pull-requests).
 
 El build y los tests unitarios cargan `e2e/support/offline-build.cjs`, que rechaza conexiones no locales y responde la hoja de Google Fonts con `e2e/fixtures/google-fonts.css`; si cambian las fuentes hay que actualizar esa copia. Las pruebas de navegador usan el emulador de Firebase Hosting con el proyecto `demo-portfolio`, interceptan la API y no resuelven nombres externos.
 
@@ -162,7 +162,7 @@ Para integrar un pull request: revisarlo, comprobar que GitHub habilita **Merge 
 Reglas de `dev` y `main`, sin bypass para nadie:
 
 - Solo pull requests: sin push directo, force push ni borrado.
-- `verify`, `branch-policy` (GitHub Actions) y `CodeRabbit` aprobados sobre una rama actualizada respecto del destino.
+- `verify` y `branch-policy` (GitHub Actions) aprobados sobre una rama actualizada respecto del destino.
 - Conversaciones de revisión resueltas. No se exige aprobación de otra persona.
 - Único método de integración: merge commit.
 
@@ -171,9 +171,6 @@ El auto-merge es el nativo de GitHub y es opcional: se activa en cada pull reque
 Casos que requieren una acción adicional:
 
 - Rama atrasada: **Update branch**. El auto-merge no actualiza la rama; si el destino avanza mientras espera, hay que pulsarlo.
-- Check `CodeRabbit` ausente o cancelado: comentar `@coderabbitai full review` en el pull request.
-
-El check `CodeRabbit` indica que su revisión terminó, no que aprobó. También pasa cuando la omite, cuando la pausa o alcanza su límite de uso y, con la configuración predeterminada, cuando falla. Las observaciones abiertas como conversación bloquean hasta resolverlas; las incluidas solo en el cuerpo de la revisión no bloquean y el auto-merge no espera a que se lean, tampoco las de commits agregados después de activarlo. Para revisarlas antes de integrar, usar el merge manual.
 
 Integrar en `main` despliega automáticamente: ver [pipeline actual](#pipeline-actual).
 
@@ -181,7 +178,7 @@ Integrar en `main` despliega automáticamente: ver [pipeline actual](#pipeline-a
 
 Después de cada push a `main`, `sync-dev.yml` abre un pull request desde `fix/sync-main-<sha>` hacia `dev` si `dev` no contiene esa revisión, activa el auto-merge nativo con merge commit, actualiza la rama si `dev` avanza y espera hasta que quede integrado. No requiere aprobación ni acciones manuales, y las reglas de `dev` se aplican sin excepciones.
 
-La corrida falla e informa el pull request en su resumen si hay conflictos, falla `verify` o `CodeRabbit`, quedan conversaciones sin resolver, el pull request se cierra, no se puede leer su estado o sus conversaciones, comparar o actualizar la rama, activar el auto-merge, o no se integra dentro del plazo (80 lecturas cada 30 segundos, con un máximo de 50 minutos para el job). Si el auto-merge ya estaba activado y la rama está al día, GitHub integra cuando se corrige la causa. Si la rama quedó atrasada o el auto-merge no llegó a activarse, volver a ejecutar el workflow retoma el pull request mientras `main` no haya avanzado.
+La corrida falla e informa el pull request en su resumen si hay conflictos, falla `verify`, quedan conversaciones sin resolver, el pull request se cierra, no se puede leer su estado o sus conversaciones, comparar o actualizar la rama, activar el auto-merge, o no se integra dentro del plazo (80 lecturas cada 30 segundos, con un máximo de 50 minutos para el job). Si el auto-merge ya estaba activado y la rama está al día, GitHub integra cuando se corrige la causa. Si la rama quedó atrasada o el auto-merge no llegó a activarse, volver a ejecutar el workflow retoma el pull request mientras `main` no haya avanzado.
 
 Usa `DEV_SYNC_PAT`, con escritura de contenido y de pull requests, para crear el pull request, activar el auto-merge y actualizar la rama: con `GITHUB_TOKEN`, la CI quedaría esperando aprobación manual. El estado se lee con `GITHUB_TOKEN`. Si `main` trae cambios en `.github/workflows/` que `dev` no tiene, el token necesita además escritura de workflows. Mientras `dev` no contenga `main`, un pull request hacia `main` queda desactualizado y no se puede integrar.
 

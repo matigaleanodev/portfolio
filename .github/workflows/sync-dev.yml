@@ -72,7 +72,7 @@ jobs:
           filter='
             ([.statusCheckRollup[]
               | {name: (.name // .context), result: (.conclusion // .state)}
-              | select(.name == "verify" or .name == "CodeRabbit")]
+              | select(.name == "verify")]
               | group_by(.name)
               | map({name: .[0].name, results: map(.result)})
               | map(select(.results | any(IN("", "PENDING", "EXPECTED")) | not))) as $checks
@@ -142,7 +142,7 @@ jobs:
               continue
             fi
 
-            if [ "$passed" -eq 2 ]; then
+            if [ "$passed" -eq 1 ]; then
               if ! threads=$(GH_TOKEN="$READ_TOKEN" gh api graphql -f "query=$threads_query" \
                 -f "owner=${GH_REPO%/*}" -f "name=${GH_REPO#*/}" -F "number=$number" \
                 --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)] | length'); then

@@ -43,7 +43,7 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true });
 });
 
-const merged = ['OPEN|MERGEABLE|false||0', 'OPEN|MERGEABLE|true||0', 'MERGED|UNKNOWN|false||2'];
+const merged = ['OPEN|MERGEABLE|false||0', 'OPEN|MERGEABLE|true||0', 'MERGED|UNKNOWN|false||1'];
 
 function run(env: Record<string, string> = {}, views: string[] = merged) {
   const directory = mkdtempSync(join(tmpdir(), 'sync-dev-'));
@@ -146,7 +146,7 @@ describe('sincronización de main hacia dev', () => {
   });
 
   it('se detiene e informa el check obligatorio que falló', () => {
-    const { status, output, summary } = run({}, ['OPEN|MERGEABLE|true|verify|1']);
+    const { status, output, summary } = run({}, ['OPEN|MERGEABLE|true|verify|0']);
 
     expect(status).toBe(1);
     expect(output).toContain('verify');
@@ -154,7 +154,7 @@ describe('sincronización de main hacia dev', () => {
   });
 
   it('se detiene cuando quedan conversaciones sin resolver', () => {
-    const { status, output } = run({ THREADS: '2' }, ['OPEN|MERGEABLE|true||2']);
+    const { status, output } = run({ THREADS: '2' }, ['OPEN|MERGEABLE|true||1']);
 
     expect(status).toBe(1);
     expect(output).toContain('conversaciones sin resolver');
@@ -198,7 +198,7 @@ describe('sincronización de main hacia dev', () => {
 
   it('se detiene cuando no puede consultar las conversaciones', () => {
     const { status, calls, output } = run({ THREADS_FAILS: 'true', SYNC_ATTEMPTS: '20' }, [
-      'OPEN|MERGEABLE|true||2',
+      'OPEN|MERGEABLE|true||1',
     ]);
 
     expect(status).toBe(1);
@@ -207,14 +207,14 @@ describe('sincronización de main hacia dev', () => {
   });
 
   it('falla si el pull request se cierra sin integrar', () => {
-    const { status, output } = run({}, ['CLOSED|UNKNOWN|false||2']);
+    const { status, output } = run({}, ['CLOSED|UNKNOWN|false||1']);
 
     expect(status).toBe(1);
     expect(output).toContain('cerró sin integrarse');
   });
 
   it('falla cuando vence el plazo sin integrar', () => {
-    const { status, output } = run({}, ['OPEN|MERGEABLE|true||1']);
+    const { status, output } = run({}, ['OPEN|MERGEABLE|true||0']);
 
     expect(status).toBe(1);
     expect(output).toContain('no se integró a tiempo');
@@ -248,7 +248,6 @@ const hasJq = spawnSync('jq', ['--version']).status === 0;
 // jq viene en el runner de CI; sin él no se puede ejecutar el filtro real.
 describe.skipIf(!hasJq)('resumen de los checks obligatorios', () => {
   const check = (name: string, conclusion: string) => ({ name, conclusion });
-  const rabbit = { context: 'CodeRabbit', state: 'SUCCESS' };
   const summarize = (...statusCheckRollup: object[]) =>
     spawnSync('jq', ['-r', filter], {
       encoding: 'utf8',
@@ -263,7 +262,7 @@ describe.skipIf(!hasJq)('resumen de los checks obligatorios', () => {
   it('aprueba un check cuando todas sus ejecuciones pasaron', () => {
     const verify = check('verify', 'SUCCESS');
 
-    expect(summarize(verify, verify, rabbit)).toBe('OPEN|MERGEABLE|false||2');
+    expect(summarize(verify, verify)).toBe('OPEN|MERGEABLE|false||1');
   });
 
   it('informa un fallo aunque otra ejecución del mismo check haya pasado', () => {
@@ -279,7 +278,7 @@ describe.skipIf(!hasJq)('resumen de los checks obligatorios', () => {
   });
 
   it('ignora los checks no obligatorios y acepta los omitidos', () => {
-    expect(summarize(check('deploy', 'FAILURE'), check('CodeRabbit', 'SKIPPED'))).toBe(
+    expect(summarize(check('deploy', 'FAILURE'), check('verify', 'SKIPPED'))).toBe(
       'OPEN|MERGEABLE|false||1',
     );
   });

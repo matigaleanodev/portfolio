@@ -135,7 +135,7 @@ The chat knowledge generator resolves project links against the public site orig
 | `browser` | against that same build: prerendered HTML without JavaScript, Hosting contract and Playwright Chromium |
 | `verify`  | requires the three previous jobs to succeed                                                            |
 
-The `dev` and `main` rules require `verify`, `branch-policy` and the `CodeRabbit` check; they are configured in GitHub, not in the repository. `branch-policy.yml` allows `feat/*` and `fix/*` into `dev` and only `release/X.Y.Z` into `main`. See [pull request integration](#pull-request-integration).
+The `dev` and `main` rules require `verify` and `branch-policy`; they are configured in GitHub, not in the repository. `branch-policy.yml` allows `feat/*` and `fix/*` into `dev` and only `release/X.Y.Z` into `main`. See [pull request integration](#pull-request-integration).
 
 The build and unit tests preload `e2e/support/offline-build.cjs`, which rejects non-local connections and answers the Google Fonts stylesheet with `e2e/fixtures/google-fonts.css`; update that copy when the fonts change. Browser tests use the Firebase Hosting emulator with the `demo-portfolio` project, intercept the API and resolve no external names.
 
@@ -162,7 +162,7 @@ To merge a pull request: review it, check that GitHub enables **Merge pull reque
 Rules for `dev` and `main`, with no bypass for anyone:
 
 - Pull requests only: no direct pushes, force pushes or deletion.
-- `verify`, `branch-policy` (GitHub Actions) and `CodeRabbit` passing on a branch that is up to date with the target.
+- `verify` and `branch-policy` (GitHub Actions) passing on a branch that is up to date with the target.
 - Review conversations resolved. No approval from another person is required.
 - Single merge method: merge commit.
 
@@ -171,9 +171,6 @@ Auto-merge is GitHub's native feature and is optional: enable it on each pull re
 Cases that need an extra action:
 
 - Branch behind: **Update branch**. Auto-merge does not update the branch; if the target moves while it waits, the button has to be pressed.
-- `CodeRabbit` check missing or cancelled: comment `@coderabbitai full review` on the pull request.
-
-The `CodeRabbit` check means its review finished, not that it approved. It also passes when the review is skipped, paused or rate limited and, with the default configuration, when it fails. Findings opened as conversations block until resolved; those listed only in the review body do not block, and auto-merge does not wait for them to be read, including those on commits added after enabling it. To review them before merging, merge manually.
 
 Merging into `main` deploys automatically: see [current pipeline](#current-pipeline).
 
@@ -181,7 +178,7 @@ Merging into `main` deploys automatically: see [current pipeline](#current-pipel
 
 After each push to `main`, `sync-dev.yml` opens a pull request from `fix/sync-main-<sha>` into `dev` if `dev` lacks that revision, enables native auto-merge with a merge commit, updates the branch if `dev` moves, and waits until it is merged. It needs no approval or manual action, and the `dev` rules apply without exceptions.
 
-The run fails and reports the pull request in its summary if there are conflicts, `verify` or `CodeRabbit` fails, conversations remain unresolved, the pull request is closed, its state or conversations cannot be read, the branch cannot be compared or updated, auto-merge cannot be enabled, or it is not merged in time (80 reads 30 seconds apart, with a 50-minute limit for the job). If auto-merge was already enabled and the branch is up to date, GitHub merges once the cause is fixed. If the branch fell behind or auto-merge was never enabled, running the workflow again resumes the pull request as long as `main` has not moved.
+The run fails and reports the pull request in its summary if there are conflicts, `verify` fails, conversations remain unresolved, the pull request is closed, its state or conversations cannot be read, the branch cannot be compared or updated, auto-merge cannot be enabled, or it is not merged in time (80 reads 30 seconds apart, with a 50-minute limit for the job). If auto-merge was already enabled and the branch is up to date, GitHub merges once the cause is fixed. If the branch fell behind or auto-merge was never enabled, running the workflow again resumes the pull request as long as `main` has not moved.
 
 It uses `DEV_SYNC_PAT`, with contents and pull request write access, to create the pull request, enable auto-merge and update the branch: with `GITHUB_TOKEN`, CI would wait for manual approval. State is read with `GITHUB_TOKEN`. If `main` carries `.github/workflows/` changes that `dev` lacks, the token also needs workflows write access. While `dev` lacks `main`, a pull request into `main` is out of date and cannot be merged.
 
