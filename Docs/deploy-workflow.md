@@ -114,9 +114,9 @@ The deploy workflow now expects these GitHub secrets or variables in `portfolio`
 
 ## Versioned Releases
 
-The package version (`package.json` and lockfile) and the notes in both languages (`Docs/releases/vX.Y.Z.es.md` and `Docs/releases/vX.Y.Z.md`) are prepared on a work branch with a PR into `dev`. Promotion is a pull request from `dev` into `main` (see [pull request integration](#pull-request-integration)).
+The package version (`package.json` and lockfile) and the notes in both languages (`Docs/releases/vX.Y.Z.es.md` and `Docs/releases/vX.Y.Z.md`) are prepared on a `release/X.Y.Z` branch (no `v`) with a pull request into `main`. CI checks that consistency with `node scripts/release.mjs check release/X.Y.Z`.
 
-When a pull request from this repository that changes the version is merged into `main`, `release.yml` creates the annotated tag `vX.Y.Z` on the merge commit and publishes the GitHub release `Portfolio vX.Y.Z`, with the Spanish notes and marked as latest. Nothing is published if the version goes down, or if it does not change and already has a tag at another revision. A version without a tag goes out with the next pull request merged into `main`; if publication fails after the tag is created, running that run again completes it. It fails without publishing if those notes are missing, if a `release/` branch does not match the version, or if the tag already exists at another revision.
+When that pull request is merged, `release.yml` validates the merge commit, creates the annotated tag `vX.Y.Z` and publishes the GitHub release `Portfolio vX.Y.Z`, with the Spanish notes and marked as latest. It never moves or duplicates tags: if already published it does nothing, and a half-finished publication is completed by running the workflow again on `main`. It fails if the commit is not the `release/X.Y.Z` merge, if the notes are missing or if the tag points to another revision.
 
 The release is published on merge, without waiting for the deployment: production validation comes afterwards and a problem is fixed with a revert or a new version. The Firebase deployment and the `dev` sync run independently on the push to `main`.
 
@@ -126,7 +126,7 @@ The chat knowledge generator resolves project links against the public site orig
 
 ## Continuous Validation
 
-`ci.yml` runs on pull requests and pushes to `dev` and `main`, without secrets and apart from deployment. It uses Node 22, lockfile dependencies, the npm cache, and cancels superseded runs of the same pull request; each push is validated separately.
+`ci.yml` runs on pull requests into `dev` and `main` and on pushes to `dev`, without secrets; on `main`, `build-and-deploy.yml` and `release.yml` call it on the merged commit. It uses Node 22, lockfile dependencies and the npm cache, and cancels superseded runs of the same pull request. Pull requests into `dev` get a review of new dependencies.
 
 | Job       | Contents                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------ |
@@ -135,7 +135,7 @@ The chat knowledge generator resolves project links against the public site orig
 | `browser` | against that same build: prerendered HTML without JavaScript, Hosting contract and Playwright Chromium |
 | `verify`  | requires the three previous jobs to succeed                                                            |
 
-The `dev` and `main` rules require `verify` and the `CodeRabbit` check; they are configured in GitHub, not in the repository. See [pull request integration](#pull-request-integration).
+The `dev` and `main` rules require `verify`, `branch-policy` and the `CodeRabbit` check; they are configured in GitHub, not in the repository. `branch-policy.yml` allows `feat/*` and `fix/*` into `dev` and only `release/X.Y.Z` into `main`. See [pull request integration](#pull-request-integration).
 
 The build and unit tests preload `e2e/support/offline-build.cjs`, which rejects non-local connections and answers the Google Fonts stylesheet with `e2e/fixtures/google-fonts.css`; update that copy when the fonts change. Browser tests use the Firebase Hosting emulator with the `demo-portfolio` project, intercept the API and resolve no external names.
 
@@ -162,7 +162,7 @@ To merge a pull request: review it, check that GitHub enables **Merge pull reque
 Rules for `dev` and `main`, with no bypass for anyone:
 
 - Pull requests only: no direct pushes, force pushes or deletion.
-- `verify` (GitHub Actions) and `CodeRabbit` passing on a branch that is up to date with the target.
+- `verify`, `branch-policy` (GitHub Actions) and `CodeRabbit` passing on a branch that is up to date with the target.
 - Review conversations resolved. No approval from another person is required.
 - Single merge method: merge commit.
 
@@ -183,17 +183,17 @@ After each push to `main`, `sync-dev.yml` opens a pull request from `fix/sync-ma
 
 The run fails and reports the pull request in its summary if there are conflicts, `verify` or `CodeRabbit` fails, conversations remain unresolved, the pull request is closed, its state or conversations cannot be read, the branch cannot be compared or updated, auto-merge cannot be enabled, or it is not merged in time (80 reads 30 seconds apart, with a 50-minute limit for the job). If auto-merge was already enabled and the branch is up to date, GitHub merges once the cause is fixed. If the branch fell behind or auto-merge was never enabled, running the workflow again resumes the pull request as long as `main` has not moved.
 
-It uses `DEV_SYNC_PAT`, with contents and pull request write access, to create the pull request, enable auto-merge and update the branch: with `GITHUB_TOKEN`, CI would wait for manual approval. State is read with `GITHUB_TOKEN`. If `main` carries `.github/workflows/` changes that `dev` lacks, the token also needs workflows write access. While `dev` lacks `main`, a pull request from `dev` into `main` is out of date and cannot be merged.
+It uses `DEV_SYNC_PAT`, with contents and pull request write access, to create the pull request, enable auto-merge and update the branch: with `GITHUB_TOKEN`, CI would wait for manual approval. State is read with `GITHUB_TOKEN`. If `main` carries `.github/workflows/` changes that `dev` lacks, the token also needs workflows write access. While `dev` lacks `main`, a pull request into `main` is out of date and cannot be merged.
 
 ## Current Revision, Retries and Rollback
 
 Only the head of `main` publishes. `scripts/current-revision.mjs` asks the GitHub API when deciding the deployment and again right before Firebase, `process-release` and `publish-chat-knowledge`. If the revision fell behind or GitHub cannot confirm it, the job fails without running that effect or the ones depending on it. The check is not atomic with the effect; publications are serialized, so the run for the newer revision executes afterwards.
 
-To retry: use **Run workflow** on `main`, or re-run the run of the current head. An older run fails on purpose. If `main` moved during a run, the next one completes the pending work.
+To retry: use **Run workflow** on `main`, or **Re-run all jobs** on the current head run (re-running only failed jobs fails on purpose: the publication is rebuilt on every attempt). An older run fails on purpose. If `main` moved during a run, the next one completes the pending work.
 
 To roll back:
 
-1. Revert the change on `main` through a PR. The revert is a new head and is published the normal way.
+1. Revert the change with a new version (`release/X.Y.Z` into `main`). The revert is a new head and is published the normal way.
 2. Do not revert `#email=` support in unsubscription (`src/index.html` and the unsubscribe page): notifications already sent use that link.
 3. A rollback from the Firebase console is only an emergency measure for the site: it also restores the publication marker, and the scheduled run will deploy `main` again. Finish the revert before that run or disable the workflow meanwhile. It does not undo notifications or chat knowledge, and must not pick a version without `#email=` support.
 

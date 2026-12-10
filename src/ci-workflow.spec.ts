@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 const workflow = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
 
 describe('workflow de validación', () => {
-  it.each(['pull_request', 'push'])('corre en %s hacia dev y main', (event) => {
-    expect(workflow).toContain(`  ${event}:\n    branches: [main, dev]\n`);
+  it('corre en los pull requests hacia dev y main y en los push a dev', () => {
+    expect(workflow).toContain('  pull_request:\n    branches: [dev, main]\n');
+    expect(workflow).toContain('  push:\n    branches: [dev]\n');
+    expect(workflow).toContain('  workflow_call:\n');
   });
 
   it('da a cada push su propio grupo para que ninguna revisión quede sin CI', () => {
