@@ -12,7 +12,7 @@ tags:
 canonicalUrl: https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro
 coverImage: ./portada.webp
 ogImage: https://media.matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro/og.png
-draft: true
+draft: false
 ---
 
 Matinotas es un cuaderno que publico en [notas.matiasgaleano.dev](https://notas.matiasgaleano.dev). Ahí escribo sobre lo que hago fuera del trabajo, con dibujos, papelitos y capturas anotadas al margen. No es un blog técnico; para eso está este.
