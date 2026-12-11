@@ -2,7 +2,7 @@
 title: El backend terminó, pero la pantalla todavía tiene trabajo
 slug: el-backend-termino-pero-la-pantalla-todavia-tiene-trabajo
 excerpt: "Aceptar un proceso, esperar su resultado y recuperarse de un fallo también son parte de la experiencia. Cómo diseño pantallas para trabajo asíncrono sin reducir todo a un spinner."
-date: 2027-02-20
+date: 2027-02-23
 tags:
   - frontend
   - angular

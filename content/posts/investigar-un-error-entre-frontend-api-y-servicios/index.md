@@ -2,7 +2,7 @@
 title: Cómo investigo un error que cruza frontend, API y servicios
 slug: investigar-un-error-entre-frontend-api-y-servicios
 excerpt: "Un síntoma en pantalla puede tener causas en distintas capas. Cómo reconstruyo el recorrido, separo hechos de hipótesis y dejo evidencia para que la investigación pueda continuar en equipo."
-date: 2027-04-21
+date: 2027-04-06
 tags:
   - debugging
   - engineering
