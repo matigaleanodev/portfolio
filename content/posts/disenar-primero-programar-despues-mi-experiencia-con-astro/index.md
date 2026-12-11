@@ -76,7 +76,7 @@ Con eso alcanza. La nota puede elegir algunas variantes, como el color del papel
 
 Esa separación tiene un costo: declarar un recurso y ubicarlo son dos pasos. A cambio, el texto queda limpio y las decisiones visuales viven en un solo lugar.
 
-<!-- RECURSO VISUAL 2 (pendiente): diagrama Archify del recorrido de una nota. Ver handoff. -->
+[![El recorrido de una nota](/diagrams/matinotas-note-rendering.c90d24bdcc54.png)](/diagrams/matinotas-note-rendering.html)
 
 ## Del prototipo al sitio
 

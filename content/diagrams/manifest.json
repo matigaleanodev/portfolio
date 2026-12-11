@@ -251,6 +251,31 @@
     "previewSha256": "1cb540393d3a943a5cb60ae106c848cc9dcb835cf1afc4acb6b89ba109f2500d"
   },
   {
+    "slug": "matinotas-note-rendering",
+    "title": "El recorrido de una nota",
+    "type": "workflow",
+    "source": "matinotas-note-rendering.workflow.json",
+    "artifact": "rendered/matinotas-note-rendering.html",
+    "specificationSha256": "a799d22383f81b8fd482d8fd08de78e71ff08d3ab5d9b57d4d1e01f11dc18d07",
+    "artifactSha256": "c90d24bdcc54072fe8e08b73880bcb6c525ff6fb1a93a7a3e2448a9b59ad9c28",
+    "preview": "matinotas-note-rendering.c90d24bdcc54.png",
+    "previewSha256": "734a2baf100861ad1141fcf2400bd26a7904cb1121940e08a55eac5d95cd78b5",
+    "validation": {
+      "checksPassed": 9,
+      "checkCount": 9,
+      "compositionProfile": "showcase",
+      "compositionStatus": "pass",
+      "errors": 0,
+      "warnings": 0
+    },
+    "browserEvidence": "pass",
+    "visualReview": "not-requested",
+    "repository": {
+      "url": "https://github.com/matigaleanodev/matinotas.git",
+      "revision": "b7e0123cd77aca16ef294cf34221aae38d1413ce"
+    }
+  },
+  {
     "slug": "modo-playa-ecosystem",
     "title": "Modo Playa · catálogo, administración e imágenes",
     "type": "architecture",
