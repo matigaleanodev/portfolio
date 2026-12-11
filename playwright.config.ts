@@ -28,7 +28,8 @@ export default defineConfig({
         // El build se sirve con el emulador de Hosting para probar la misma configuración que se publica.
         command: process.env['PORTFOLIO_E2E_BUILD'] === 'true'
           ? 'npm run serve:hosting'
-          : 'npm start -- --host 0.0.0.0',
+          : // Las pruebas locales miran el contenido de producción, no la vista previa de `npm start`.
+            'npm run build:content && npx ng serve --host 0.0.0.0',
         url: 'http://localhost:4200',
         reuseExistingServer: !process.env['CI'],
         timeout: 120000,

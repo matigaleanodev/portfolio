@@ -2,7 +2,7 @@
 title: Qué necesita una buena tarjetita de Jira para poder empezar a desarrollarla
 slug: que-necesita-una-buena-tarjetita-de-jira
 excerpt: "Contexto, alcance, criterios de aceptación y dependencias ayudan a transformar un pedido en trabajo realizable. Un ejemplo de cómo mejora una tarjetita de Jira después del refinamiento."
-date: 2027-05-31
+date: 2027-05-04
 tags:
   - jira
   - engineering

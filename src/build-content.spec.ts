@@ -10,7 +10,8 @@ describe('build-content pipeline', () => {
     mkdirSync(tempBaseDir, { recursive: true });
     const tempRoot = mkdtempSync(join(tempBaseDir, 'portfolio-publication-'));
     mkdirSync(join(tempRoot, 'scripts'));
-    for (const script of ['build-content.mjs', 'build-release-manifest.mjs', 'publish-diagrams.mjs']) {
+    for (const script of ['build-content.mjs', 'build-release-manifest.mjs', 'publish-diagrams.mjs',
+      'publish-post-media.mjs', 'content-mode.mjs']) {
       cpSync(join(process.cwd(), 'scripts', script), join(tempRoot, 'scripts', script));
     }
     const diagramsDir = join(tempRoot, 'content', 'diagrams');
@@ -202,7 +203,9 @@ describe('build-content pipeline', () => {
       join(process.cwd(), 'scripts', 'build-content.mjs'),
       join(scriptsDir, 'build-content.mjs'),
     );
-    cpSync(join(process.cwd(), 'scripts', 'publish-diagrams.mjs'), join(scriptsDir, 'publish-diagrams.mjs'));
+    for (const script of ['publish-diagrams.mjs', 'publish-post-media.mjs', 'content-mode.mjs']) {
+      cpSync(join(process.cwd(), 'scripts', script), join(scriptsDir, script));
+    }
     cpSync(join(process.cwd(), 'content'), contentDir, { recursive: true });
     mkdirSync(projectDir, { recursive: true });
     writeFileSync(

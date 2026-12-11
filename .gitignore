@@ -45,6 +45,7 @@ __screenshots__/
 /.generated
 /.archify
 /public/diagrams
+/public/blog-media
 
 # System files
 .DS_Store

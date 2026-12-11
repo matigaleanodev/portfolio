@@ -2,7 +2,7 @@
 title: Qué documento para que otro pueda continuar mi trabajo
 slug: que-documento-para-que-otro-continue-mi-trabajo
 excerpt: "Decisiones, contratos, ejecución local y problemas conocidos: qué información intento dejar para que otra persona pueda retomar una feature sin reconstruir todas las conversaciones que la hicieron posible."
-date: 2027-06-20
+date: 2027-05-18
 tags:
   - documentation
   - engineering

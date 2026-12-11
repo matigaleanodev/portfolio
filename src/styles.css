@@ -617,6 +617,15 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Estado editorial: solo aparece en la vista previa local de borradores y programados. */
+.editorial-status {
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
 /* Campos */
 .field {
   display: grid;

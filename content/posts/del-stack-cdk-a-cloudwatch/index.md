@@ -2,7 +2,7 @@
 title: "Del stack de CDK a CloudWatch: cómo sigo una ejecución en AWS"
 slug: del-stack-cdk-a-cloudwatch
 excerpt: "CDK define la infraestructura, CloudFormation permite ubicarla y CloudWatch ayuda a investigar su ejecución. Un recorrido por API Gateway, SQS, Lambda, configuración y logs con un ejemplo ficticio."
-date: 2026-12-22
+date: 2026-12-29
 tags:
   - aws
   - cdk

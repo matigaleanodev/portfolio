@@ -2,7 +2,7 @@
 title: Qué pruebo además del caso feliz
 slug: que-pruebo-ademas-del-caso-feliz
 excerpt: "Una funcionalidad puede resolver el uso esperado y fallar ante datos incompletos, respuestas tardías o interacciones repetidas. Cómo elijo escenarios de prueba según sus riesgos y qué evidencia aporta cada etapa."
-date: 2027-04-01
+date: 2027-03-23
 tags:
   - testing
   - engineering
