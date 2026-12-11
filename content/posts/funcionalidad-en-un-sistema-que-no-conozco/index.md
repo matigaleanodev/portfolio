@@ -2,7 +2,7 @@
 title: Cómo encaro una funcionalidad en un sistema que no conozco
 slug: funcionalidad-en-un-sistema-que-no-conozco
 excerpt: "Antes de cambiar código en un sistema existente, necesito entender el recorrido que voy a tocar. Cómo reduzco incertidumbre, ubico dependencias y acoto una primera implementación sin intentar conocer todo el proyecto."
-date: 2027-01-31
+date: 2027-02-09
 tags:
   - engineering
   - architecture

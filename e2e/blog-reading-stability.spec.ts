@@ -105,6 +105,10 @@ for (const slug of slugs) {
       test(`estabilidad de ${slug} con fuentes ${fonts} a ${width} × ${height}`, async ({
         page,
       }) => {
+        test.skip(
+          fonts === 'demoradas' && process.env['PORTFOLIO_E2E_BUILD'] !== 'true',
+          'Requiere el build de producción: reemplaza las fuentes que declara su CSS.',
+        );
         await page.setViewportSize({ width, height });
         await page.route(postJson(slug), delayed(500));
         let servedFonts = 0;

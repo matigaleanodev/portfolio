@@ -2,7 +2,7 @@
 title: "De freelance a un equipo enterprise: cómo cambió mi forma de hacerme responsable del trabajo"
 slug: de-freelance-a-un-equipo-enterprise
 excerpt: "Trabajar por mi cuenta, en una empresa pequeña y en un equipo enterprise cambió mi autonomía y mis responsabilidades. Qué aprendí de cada etapa y qué hábitos sigo intentando conservar."
-date: 2027-01-11
+date: 2027-01-26
 tags:
   - career
   - engineering

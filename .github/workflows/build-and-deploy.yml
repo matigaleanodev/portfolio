@@ -1,9 +1,10 @@
-name: Deploy to Firebase Hosting
+name: build and deploy
 
+# Después de integrar en main (y a diario, para los posts programados): valida ese commit, arma la
+# publicación sin credenciales de nube y la despliega. La release vive aparte, en release.yml.
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
@@ -14,7 +15,6 @@ concurrency:
 
 permissions:
   contents: read
-  id-token: write
 
 env:
   AWS_REGION: ${{ vars.AWS_REGION }}
@@ -22,22 +22,26 @@ env:
   PUBLISH_CHAT_KNOWLEDGE_FUNCTION_NAME: ${{ vars.PORTFOLIO_CLOUD_PUBLISH_CHAT_KNOWLEDGE_FUNCTION_NAME || 'portfolio-cloud-prod-publish-chat-knowledge' }}
 
 jobs:
-  deploy:
+  validate:
     if: github.ref == 'refs/heads/main'
-    timeout-minutes: 30
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/ci.yml
 
+  build:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      deploy: ${{ steps.publication.outputs.deploy }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: 'npm'
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -66,20 +70,57 @@ jobs:
       - name: Build chat knowledge payload
         run: npm run build:chat-knowledge-payload
 
+      - name: Upload publication
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          overwrite: true
+          name: publication-${{ github.sha }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            dist/portfolio/browser
+            .generated/release-manifest.json
+            .generated/chat
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Download publication
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publication-${{ github.sha }}-${{ github.run_attempt }}
+          path: .
+
       - name: Install pinned Firebase CLI
-        if: steps.publication.outputs.deploy == 'true'
+        if: needs.build.outputs.deploy == 'true'
         run: npm ci --prefix tools/firebase-cli --ignore-scripts --no-audit --no-fund
 
       - name: Deploy to Firebase Hosting
-        if: steps.publication.outputs.deploy == 'true'
+        if: needs.build.outputs.deploy == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           node scripts/current-revision.mjs
-          tools/firebase-cli/node_modules/.bin/firebase deploy --only hosting --token "${{ secrets.FIREBASE_TOKEN }}"
+          tools/firebase-cli/node_modules/.bin/firebase deploy --only hosting --token "$FIREBASE_TOKEN"
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
@@ -131,37 +172,47 @@ jobs:
           node -e "const fs=require('node:fs'); const response=JSON.parse(fs.readFileSync('.generated/publish-chat-knowledge-response.json','utf8')); if (response.statusCode !== 200) { console.error('publish-chat-knowledge failed', response); process.exit(1); }"
 
       - name: Upload release manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          overwrite: true
           name: release-manifest-${{ github.sha }}
+          include-hidden-files: true
           path: .generated/release-manifest.json
 
       - name: Upload chat knowledge artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          overwrite: true
           name: chat-knowledge-${{ github.sha }}
+          include-hidden-files: true
           path: .generated/chat/knowledge.json
 
       - name: Upload chat knowledge payload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          overwrite: true
           name: chat-knowledge-payload-${{ github.sha }}
+          include-hidden-files: true
           path: .generated/chat/knowledge-payload.json
 
       - name: Upload process-release response
         if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          overwrite: true
           name: process-release-response-${{ github.sha }}
+          include-hidden-files: true
           path: |
             .generated/process-release-metadata.json
             .generated/process-release-response.json
 
       - name: Upload publish-chat-knowledge response
         if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          overwrite: true
           name: publish-chat-knowledge-response-${{ github.sha }}
+          include-hidden-files: true
           path: |
             .generated/publish-chat-knowledge-metadata.json
             .generated/publish-chat-knowledge-response.json

@@ -5,12 +5,21 @@ import { describe, expect, it } from 'vitest';
 const workflow = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
 
 describe('workflow de validación', () => {
-  it.each(['pull_request', 'push'])('corre en %s hacia dev y main', (event) => {
-    expect(workflow).toContain(`  ${event}:\n    branches: [main, dev]\n`);
+  it('corre en los pull requests hacia dev y main y en los push a dev', () => {
+    expect(workflow).toContain('  pull_request:\n    branches: [dev, main]\n');
+    expect(workflow).toContain('  push:\n    branches: [dev]\n');
+    expect(workflow).toContain('  workflow_call:\n');
   });
 
-  it('cancela las ejecuciones reemplazadas de la misma rama', () => {
-    expect(workflow).toContain('cancel-in-progress: true');
+  it('da a cada push su propio grupo para que ninguna revisión quede sin CI', () => {
+    expect(workflow).toContain(
+      "group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}\n",
+    );
+  });
+
+  it('cancela solo las ejecuciones reemplazadas de pull requests', () => {
+    // Una corrida de push cancelada dejaría un verify fallido en la revisión que se sincroniza.
+    expect(workflow).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
   });
 
   it('no recibe credenciales ni publica', () => {

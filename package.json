@@ -1,6 +1,6 @@
 {
   "name": "portfolio",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": {
     "name": "Matias Galeano"
   },
@@ -14,9 +14,9 @@
     "build:diagrams": "node ./scripts/build-diagrams.mjs",
     "build:release-manifest": "node ./scripts/build-release-manifest.mjs",
     "build:chat-knowledge-payload": "node ./scripts/build-chat-knowledge-payload.mjs",
-    "start": "npm run build:content && ng serve",
+    "start": "node ./scripts/build-content.mjs --preview && ng serve",
     "build": "npm run build:content && npm run build:app",
-    "build:app": "ng build && node ./scripts/build-not-found.mjs",
+    "build:app": "node ./scripts/assert-production-content.mjs && ng build && node ./scripts/build-not-found.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:e2e": "playwright test",

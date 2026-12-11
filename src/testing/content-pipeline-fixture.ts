@@ -7,8 +7,9 @@ export function createContentPipelineFixture() {
   mkdirSync(base, { recursive: true });
   const root = mkdtempSync(join(base, 'content-pipeline-'));
   mkdirSync(join(root, 'scripts'));
-  for (const script of ['build-content.mjs', 'publish-diagrams.mjs',
-    'build-release-manifest.mjs', 'build-chat-knowledge-payload.mjs']) {
+  for (const script of ['build-content.mjs', 'publish-diagrams.mjs', 'publish-post-media.mjs',
+    'content-mode.mjs', 'assert-production-content.mjs', 'build-release-manifest.mjs',
+    'build-chat-knowledge-payload.mjs']) {
     cpSync(join(process.cwd(), 'scripts', script), join(root, 'scripts', script));
   }
   cpSync(join(process.cwd(), 'content'), join(root, 'content'), { recursive: true });

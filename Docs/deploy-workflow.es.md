@@ -114,21 +114,11 @@ El workflow de deploy ahora espera estos secrets o variables en `portfolio`:
 
 ## Releases versionadas
 
-La versión del paquete y las notas en ambos idiomas (`Docs/releases/vX.Y.Z.es.md` y `Docs/releases/vX.Y.Z.md`) se preparan en una rama `release/vX.Y.Z` con un PR hacia `dev`. La promoción es un pull request de `dev` a `main`, sin auto-merge, integrado con **merge commit**.
+La versión del paquete (`package.json` y lockfile) y las notas en ambos idiomas (`Docs/releases/vX.Y.Z.es.md` y `Docs/releases/vX.Y.Z.md`) se preparan en una rama `release/X.Y.Z` (sin `v`) con un pull request hacia `main`. La CI comprueba esa coherencia con `node scripts/release.mjs check release/X.Y.Z`.
 
-El tag y la release de GitHub se crean después de validar producción, sobre la revisión validada: la que informa `gitSha` en `publication-state.json`, normalmente el merge commit de la promoción. Con el árbol de trabajo limpio, las notas se leen de esa misma revisión:
+Al integrar ese pull request, `release.yml` valida el merge commit, crea el tag anotado `vX.Y.Z` y publica la release de GitHub `Portfolio vX.Y.Z`, con las notas en español y marcada como la última. No mueve ni duplica tags: si ya está publicada no hace nada, y si la publicación quedó a medias se completa volviendo a ejecutar el workflow sobre `main`. Falla si el commit no es el merge de `release/X.Y.Z`, si faltan las notas o si el tag apunta a otra revisión.
 
-```bash
-git fetch origin
-git switch --detach <sha-validado>
-git tag -a vX.Y.Z <sha-validado> --cleanup=verbatim -F Docs/releases/vX.Y.Z.es.md
-git push origin refs/tags/vX.Y.Z
-gh release create vX.Y.Z --verify-tag --title "Portfolio vX.Y.Z" --notes-file Docs/releases/vX.Y.Z.es.md --latest
-```
-
-Si la validación falla, no se crea el tag. Antes de crearlo, comprobar que `package.json` en esa revisión declare la versión `X.Y.Z` y que `vX.Y.Z` no exista en el repositorio local ni en `origin`. Ejecutar los comandos de a uno y detenerse ante cualquier error.
-
-`release.yml` solo actúa cuando se integra en `main` un PR cuya rama empieza con `release/v`, y publica el tag y la release en ese momento, sin esperar el deploy. Este flujo no lo usa: no abrir hacia `main` un PR desde una rama `release/`. El deploy de Firebase y la sincronización de `dev` corren de manera independiente con el push a `main`.
+La release se publica al integrar, sin esperar el deploy: la validación de producción es posterior y un problema se corrige con un revert o una versión nueva. El deploy de Firebase y la sincronización de `dev` corren de manera independiente con el push a `main`.
 
 ## Contrato y pruebas de navegador antes del deploy
 
@@ -136,7 +126,7 @@ El generador del conocimiento del chat resuelve los enlaces de proyectos contra 
 
 ## Validación continua
 
-`ci.yml` corre en pull requests y pushes hacia `dev` y `main`, sin secretos y separado del deploy. Usa Node 22, las dependencias de los lockfiles, caché de npm y cancela las ejecuciones reemplazadas de la misma rama.
+`ci.yml` corre en los pull requests hacia `dev` y `main` y en los push a `dev`, sin secretos; en `main` la invocan `build-and-deploy.yml` y `release.yml` sobre el commit integrado. Usa Node 22, las dependencias de los lockfiles y caché de npm, y cancela las ejecuciones reemplazadas de un mismo pull request. En los pull requests hacia `dev` revisa las dependencias nuevas.
 
 | Job       | Contenido                                                                                            |
 | --------- | ---------------------------------------------------------------------------------------------------- |
@@ -145,7 +135,7 @@ El generador del conocimiento del chat resuelve los enlaces de proyectos contra 
 | `browser` | sobre ese mismo build: HTML prerenderizado sin JavaScript, contrato de Hosting y Playwright Chromium |
 | `verify`  | exige que los tres anteriores terminen bien                                                          |
 
-El check obligatorio en las reglas de `dev` y `main` es `verify`; el repositorio no lo configura solo. Ver [integración de pull requests](#integración-de-pull-requests).
+Las reglas de `dev` y `main` exigen `verify` y `branch-policy`; se configuran en GitHub, no en el repositorio. `branch-policy.yml` admite `feat/*` y `fix/*` hacia `dev` y solo `release/X.Y.Z` hacia `main`. Ver [integración de pull requests](#integración-de-pull-requests).
 
 El build y los tests unitarios cargan `e2e/support/offline-build.cjs`, que rechaza conexiones no locales y responde la hoja de Google Fonts con `e2e/fixtures/google-fonts.css`; si cambian las fuentes hay que actualizar esa copia. Las pruebas de navegador usan el emulador de Firebase Hosting con el proyecto `demo-portfolio`, interceptan la API y no resuelven nombres externos.
 
@@ -163,41 +153,44 @@ npx playwright install --with-deps chromium
 PORTFOLIO_E2E_BUILD=true npm run test:e2e
 ```
 
-`npm run test:e2e` sin la variable levanta el servidor de desarrollo y omite las pruebas de HTML y Hosting.
+`npm run test:e2e` sin la variable levanta el servidor de desarrollo y omite las pruebas de HTML y Hosting, además de las que declaran requerir el build de producción.
 
 ## Integración de pull requests
 
-`dev` y `main` reciben cambios solo por pull request, con el botón de merge de GitHub. Configuración requerida del repositorio, igual para las dos ramas:
+Para integrar un pull request: revisarlo, comprobar que GitHub habilita **Merge pull request** y pulsarlo. No hacen falta comandos ni ejecutar workflows.
 
-- `verify` aprobado sobre una rama actualizada respecto del destino.
+Reglas de `dev` y `main`, sin bypass para nadie:
+
+- Solo pull requests: sin push directo, force push ni borrado.
+- `verify` y `branch-policy` (GitHub Actions) aprobados sobre una rama actualizada respecto del destino.
 - Conversaciones de revisión resueltas. No se exige aprobación de otra persona.
-- Sin push directo, force push ni borrado, tampoco para el propietario.
-- Solo el propietario integra: una regla de actualización restringida con exención para su cuenta.
-- Auto-merge disponible; se activa a mano en cada pull request.
+- Único método de integración: merge commit.
 
-Las ramas de trabajo se integran con merge commit, squash o rebase. Las promociones de `dev` a `main` usan merge commit.
+El auto-merge es el nativo de GitHub y es opcional: se activa en cada pull request con **Enable auto-merge** y GitHub integra cuando se cumplen todas las reglas. Hacia `main` solo se activa con autorización expresa del propietario; GitHub no impone esa restricción. Integra el head que exista en ese momento, incluidos commits agregados después de activarlo. La excepción es el pull request de [sincronización](#sincronización-de-main-hacia-dev) hacia `dev`, donde lo activa el workflow.
 
-El auto-merge integra el head que exista cuando se cumplan las condiciones, incluidos commits agregados después de activarlo. Para integrar exactamente la revisión mirada:
+Casos que requieren una acción adicional:
 
-```bash
-gh pr merge <numero> --merge --match-head-commit <sha-revisado>
-```
+- Rama atrasada: **Update branch**. El auto-merge no actualiza la rama; si el destino avanza mientras espera, hay que pulsarlo.
+
+Integrar en `main` despliega automáticamente: ver [pipeline actual](#pipeline-actual).
 
 ### Sincronización de `main` hacia `dev`
 
-Después de cada push a `main`, `sync-dev.yml` abre un pull request desde `fix/sync-main-<sha>` hacia `dev` si `dev` no contiene esa revisión. No integra nada. Usa `DEV_SYNC_PAT`, que necesita escritura de contenido y de pull requests.
+Después de cada push a `main`, `sync-dev.yml` abre un pull request desde `fix/sync-main-<sha>` hacia `dev` si `dev` no contiene esa revisión, activa el auto-merge nativo con merge commit, actualiza la rama si `dev` avanza y espera hasta que quede integrado. No requiere aprobación ni acciones manuales, y las reglas de `dev` se aplican sin excepciones.
 
-Ese pull request se integra con **merge commit**: squash o rebase no conservan la ascendencia. Si está atrasado o tiene conflictos, **Update branch** o **Resolve conflicts** actualizan la rama de sincronización. Mientras `dev` no contenga `main`, un pull request de `dev` a `main` queda desactualizado y no se puede integrar.
+La corrida falla e informa el pull request en su resumen si hay conflictos, falla `verify`, quedan conversaciones sin resolver, el pull request se cierra, no se puede leer su estado o sus conversaciones, comparar o actualizar la rama, activar el auto-merge, o no se integra dentro del plazo (80 lecturas cada 30 segundos, con un máximo de 50 minutos para el job). Si el auto-merge ya estaba activado y la rama está al día, GitHub integra cuando se corrige la causa. Si la rama quedó atrasada o el auto-merge no llegó a activarse, volver a ejecutar el workflow retoma el pull request mientras `main` no haya avanzado.
+
+Usa `DEV_SYNC_PAT`, con escritura de contenido y de pull requests, para crear el pull request, activar el auto-merge y actualizar la rama: con `GITHUB_TOKEN`, la CI quedaría esperando aprobación manual. El estado se lee con `GITHUB_TOKEN`. Si `main` trae cambios en `.github/workflows/` que `dev` no tiene, el token necesita además escritura de workflows. Mientras `dev` no contenga `main`, un pull request hacia `main` queda desactualizado y no se puede integrar.
 
 ## Revisión vigente, reintentos y rollback
 
 Solo la cabeza de `main` publica. `scripts/current-revision.mjs` la consulta en la API de GitHub al decidir el deploy y otra vez justo antes de Firebase, `process-release` y `publish-chat-knowledge`. Si la revisión quedó atrás o GitHub no la confirma, el job falla sin ejecutar ese efecto ni los que dependen de él. La comprobación no es atómica con el efecto; las publicaciones están serializadas, de modo que la corrida de la revisión nueva se ejecuta después.
 
-Para reintentar: usar **Run workflow** sobre `main`, o volver a ejecutar la corrida de la cabeza actual. Una corrida anterior falla a propósito. Si `main` avanzó durante una corrida, la siguiente completa lo pendiente.
+Para reintentar: usar **Run workflow** sobre `main`, o **Re-run all jobs** en la corrida de la cabeza actual (re-ejecutar solo los jobs fallidos falla a propósito: la publicación se arma de nuevo en cada intento). Una corrida anterior falla a propósito. Si `main` avanzó durante una corrida, la siguiente completa lo pendiente.
 
 Para volver atrás:
 
-1. Revertir el cambio en `main` mediante un PR. El revert es una cabeza nueva y se publica por el camino normal.
+1. Revertir el cambio con una versión nueva (`release/X.Y.Z` hacia `main`). El revert es una cabeza nueva y se publica por el camino normal.
 2. No revertir el soporte de `#email=` en la baja (`src/index.html` y la página de baja): los avisos ya enviados usan ese enlace.
 3. El rollback desde la consola de Firebase es solo una medida de emergencia para el sitio: restaura también la marca de publicación y la ejecución programada volverá a desplegar `main`. Completar el revert antes de esa ejecución o deshabilitar el workflow mientras tanto. No revierte avisos ni conocimiento del chat, y no debe elegir una versión sin soporte de `#email=`.
 

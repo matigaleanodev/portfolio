@@ -15,6 +15,11 @@
           @if (currentPost.updatedAt) {
             <span>Actualizado {{ currentPost.updatedAt | date: 'd MMM y' : '' : 'es-AR' }}</span>
           }
+          @if (currentPost.editorialStatus) {
+            <span class="editorial-status">{{
+              currentPost.editorialStatus === 'draft' ? 'Borrador' : 'Programado'
+            }}</span>
+          }
         </p>
 
         <h1 #articleTitle class="blog-post__title" tabindex="-1">{{ currentPost.title }}</h1>

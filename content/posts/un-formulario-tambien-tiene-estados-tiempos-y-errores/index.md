@@ -2,7 +2,7 @@
 title: Un formulario también tiene estados, tiempos y errores
 slug: un-formulario-tambien-tiene-estados-tiempos-y-errores
 excerpt: "Cargar datos, editar, validar, guardar y recuperarse de un fallo son partes del mismo recorrido. Cómo pienso formularios que conservan el trabajo del usuario y comunican lo que está pasando."
-date: 2027-05-11
+date: 2027-04-20
 tags:
   - angular
   - frontend

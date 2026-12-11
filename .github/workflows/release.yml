@@ -1,53 +1,87 @@
-name: Publish release
+name: release
 
+# Al integrar release/X.Y.Z en main: valida ese commit y crea el tag y la GitHub Release.
+# La ejecución manual desde main repite el proceso sin duplicar nada. El despliegue vive
+# aparte, en build-and-deploy.yml.
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches: [main]
+  workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
-  group: publish-release-${{ github.event.pull_request.head.ref }}
+  group: portfolio-release
   cancel-in-progress: false
 
 jobs:
-  release:
-    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'release/v')
-    runs-on: ubuntu-latest
+  validate:
+    if: github.repository == 'matigaleanodev/portfolio' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
-      - name: Checkout merged release
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
-          fetch-depth: 0
-
-      - name: Validate release version and create annotated tag
-        env:
-          RELEASE_BRANCH: ${{ github.event.pull_request.head.ref }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          TAG="v${VERSION}"
-          test "$RELEASE_BRANCH" = "release/$TAG"
-          test -f "Docs/releases/$TAG.es.md"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git rev-parse --verify "refs/tags/$TAG" >/dev/null 2>&1; then
-            test "$(git rev-list -n 1 "$TAG")" = "$MERGE_SHA"
-          else
-            git tag -a "$TAG" "$MERGE_SHA" -F "Docs/releases/$TAG.es.md"
-            git push origin "refs/tags/$TAG"
-          fi
-          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
-
-      - name: Publish GitHub release
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Publicar el tag y la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --title "Portfolio $RELEASE_TAG" --notes-file "Docs/releases/$RELEASE_TAG.es.md" --draft=false --latest
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [[ "$version" == 0.0.0 ]]; then
+            echo "La versión $version no se publica." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          tag="v$version"
+
+          # El commit debe ser el merge en main del PR release/X.Y.Z de este repositorio.
+          origin=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq "[.[]
+            | select(.merged_at != null and .base.ref == \"main\"
+              and .head.ref == \"release/$version\"
+              and .head.repo.full_name == \"$GITHUB_REPOSITORY\"
+              and .merge_commit_sha == \"$GITHUB_SHA\")] | length")
+          [[ "$origin" == 1 ]] ||
+            { echo "$GITHUB_SHA no es el merge de release/$version en main."; exit 1; }
+
+          # Cualquier error de la API detiene el job: una lista vacía significa "no existe".
+          tag_sha=''
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
+            --jq "map(select(.ref == \"refs/tags/$tag\")) | length")
+          if ((refs > 0)); then
+            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)
+          fi
+          release=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq \
+            ".[] | select(.tag_name == \"$tag\") | if .draft then \"draft\" else \"published\" end")
+
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[].ref | sub("refs/tags/"; "")')
+          action=$(VERSION="$version" SHA="$GITHUB_SHA" TAG_SHA="$tag_sha" RELEASE="$release" \
+            TAGS="$tags" node scripts/release.mjs plan)
+          if [[ "$action" == create ]]; then
+            notes="Docs/releases/$tag.es.md"
+            node scripts/release.mjs notes "$version" >/dev/null
+            # Tag anotado con las notas, creado por API: el checkout no guarda credenciales.
+            if [[ -z "$tag_sha" ]]; then
+              object=$(jq -n --arg tag "$tag" --arg sha "$GITHUB_SHA" --rawfile message "$notes" \
+                '{tag: $tag, object: $sha, type: "commit", message: $message}' |
+                gh api "repos/$GITHUB_REPOSITORY/git/tags" --input - --jq .sha)
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$tag" -f "sha=$object" >/dev/null
+            fi
+            gh release create "$tag" --verify-tag --title "Portfolio $tag" --notes-file "$notes" --latest
+            echo "Release $tag publicada sobre $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
           else
-            gh release create "$RELEASE_TAG" --verify-tag --title "Portfolio $RELEASE_TAG" --notes-file "Docs/releases/$RELEASE_TAG.es.md" --latest
+            echo "Sin cambios para $tag." >> "$GITHUB_STEP_SUMMARY"
           fi

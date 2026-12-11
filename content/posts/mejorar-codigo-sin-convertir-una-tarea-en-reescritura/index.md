@@ -2,7 +2,7 @@
 title: Cómo mejoro código existente sin convertir una tarea en una reescritura
 slug: mejorar-codigo-sin-convertir-una-tarea-en-reescritura
 excerpt: "Una funcionalidad nueva suele dejar a la vista código que podríamos mejorar. Cómo decido qué refactor entra en la tarea, qué conviene separar y qué evidencia necesito para cambiar con confianza."
-date: 2027-03-12
+date: 2027-03-09
 tags:
   - engineering
   - refactoring

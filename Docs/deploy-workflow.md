@@ -114,21 +114,11 @@ The deploy workflow now expects these GitHub secrets or variables in `portfolio`
 
 ## Versioned Releases
 
-The package version and paired release notes (`Docs/releases/vX.Y.Z.es.md` and `Docs/releases/vX.Y.Z.md`) are prepared on a `release/vX.Y.Z` branch with a PR into `dev`. Promotion is a pull request from `dev` to `main`, without auto-merge, integrated with a **merge commit**.
+The package version (`package.json` and lockfile) and the notes in both languages (`Docs/releases/vX.Y.Z.es.md` and `Docs/releases/vX.Y.Z.md`) are prepared on a `release/X.Y.Z` branch (no `v`) with a pull request into `main`. CI checks that consistency with `node scripts/release.mjs check release/X.Y.Z`.
 
-The tag and the GitHub release are created after production has been validated, on the validated revision: the one reported as `gitSha` in `publication-state.json`, normally the promotion merge commit. With a clean working tree, the notes are read from that same revision:
+When that pull request is merged, `release.yml` validates the merge commit, creates the annotated tag `vX.Y.Z` and publishes the GitHub release `Portfolio vX.Y.Z`, with the Spanish notes and marked as latest. It never moves or duplicates tags: if already published it does nothing, and a half-finished publication is completed by running the workflow again on `main`. It fails if the commit is not the `release/X.Y.Z` merge, if the notes are missing or if the tag points to another revision.
 
-```bash
-git fetch origin
-git switch --detach <validated-sha>
-git tag -a vX.Y.Z <validated-sha> --cleanup=verbatim -F Docs/releases/vX.Y.Z.es.md
-git push origin refs/tags/vX.Y.Z
-gh release create vX.Y.Z --verify-tag --title "Portfolio vX.Y.Z" --notes-file Docs/releases/vX.Y.Z.es.md --latest
-```
-
-If validation fails, the tag is not created. Before creating it, check that `package.json` at that revision declares version `X.Y.Z` and that `vX.Y.Z` exists neither locally nor on `origin`. Run the commands one at a time and stop on any error.
-
-`release.yml` only acts when a PR whose branch starts with `release/v` is merged into `main`, and it publishes the tag and release at that moment, without waiting for the deployment. This flow does not use it: do not open a PR into `main` from a `release/` branch. Firebase deployment and `dev` synchronization run independently on the `main` push.
+The release is published on merge, without waiting for the deployment: production validation comes afterwards and a problem is fixed with a revert or a new version. The Firebase deployment and the `dev` sync run independently on the push to `main`.
 
 ## Pre-deployment contract and browser checks
 
@@ -136,7 +126,7 @@ The chat knowledge generator resolves project links against the public site orig
 
 ## Continuous Validation
 
-`ci.yml` runs on pull requests and pushes to `dev` and `main`, without secrets and apart from deployment. It uses Node 22, lockfile dependencies, the npm cache, and cancels superseded runs of the same branch.
+`ci.yml` runs on pull requests into `dev` and `main` and on pushes to `dev`, without secrets; on `main`, `build-and-deploy.yml` and `release.yml` call it on the merged commit. It uses Node 22, lockfile dependencies and the npm cache, and cancels superseded runs of the same pull request. Pull requests into `dev` get a review of new dependencies.
 
 | Job       | Contents                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------ |
@@ -145,7 +135,7 @@ The chat knowledge generator resolves project links against the public site orig
 | `browser` | against that same build: prerendered HTML without JavaScript, Hosting contract and Playwright Chromium |
 | `verify`  | requires the three previous jobs to succeed                                                            |
 
-The required check in the `dev` and `main` rules is `verify`; the repository does not configure it by itself. See [pull request integration](#pull-request-integration).
+The `dev` and `main` rules require `verify` and `branch-policy`; they are configured in GitHub, not in the repository. `branch-policy.yml` allows `feat/*` and `fix/*` into `dev` and only `release/X.Y.Z` into `main`. See [pull request integration](#pull-request-integration).
 
 The build and unit tests preload `e2e/support/offline-build.cjs`, which rejects non-local connections and answers the Google Fonts stylesheet with `e2e/fixtures/google-fonts.css`; update that copy when the fonts change. Browser tests use the Firebase Hosting emulator with the `demo-portfolio` project, intercept the API and resolve no external names.
 
@@ -163,41 +153,44 @@ npx playwright install --with-deps chromium
 PORTFOLIO_E2E_BUILD=true npm run test:e2e
 ```
 
-`npm run test:e2e` without the variable starts the development server and skips the HTML and Hosting tests.
+`npm run test:e2e` without the variable starts the development server and skips the HTML and Hosting tests, plus those that declare they require the production build.
 
 ## Pull Request Integration
 
-`dev` and `main` receive changes only through pull requests, with the GitHub merge button. Required repository configuration, the same for both branches:
+To merge a pull request: review it, check that GitHub enables **Merge pull request** and press it. No commands or workflow runs are needed.
 
-- `verify` passing on a branch that is up to date with the target.
-- Resolved review conversations. No approval from another person is required.
-- No direct push, force push or deletion, for the owner either.
-- Only the owner merges: a restrict-updates rule with an exemption for that account.
-- Auto-merge is available; it is enabled by hand on each pull request.
+Rules for `dev` and `main`, with no bypass for anyone:
 
-Work branches are merged with a merge commit, squash or rebase. Promotions from `dev` to `main` use a merge commit.
+- Pull requests only: no direct pushes, force pushes or deletion.
+- `verify` and `branch-policy` (GitHub Actions) passing on a branch that is up to date with the target.
+- Review conversations resolved. No approval from another person is required.
+- Single merge method: merge commit.
 
-Auto-merge integrates whatever head exists once the conditions are met, including commits added after enabling it. To merge exactly the reviewed revision:
+Auto-merge is GitHub's native feature and is optional: enable it on each pull request with **Enable auto-merge** and GitHub merges once every rule is met. Into `main` it is only enabled with the owner's explicit authorization; GitHub does not enforce that restriction. It merges whatever head exists at that point, including commits added after enabling it. The exception is the [synchronization](#synchronizing-main-into-dev) pull request into `dev`, where the workflow enables it.
 
-```bash
-gh pr merge <number> --merge --match-head-commit <reviewed-sha>
-```
+Cases that need an extra action:
+
+- Branch behind: **Update branch**. Auto-merge does not update the branch; if the target moves while it waits, the button has to be pressed.
+
+Merging into `main` deploys automatically: see [current pipeline](#current-pipeline).
 
 ### Synchronizing `main` into `dev`
 
-After each push to `main`, `sync-dev.yml` opens a pull request from `fix/sync-main-<sha>` into `dev` when `dev` does not contain that revision. It merges nothing. It uses `DEV_SYNC_PAT`, which needs contents and pull requests write access.
+After each push to `main`, `sync-dev.yml` opens a pull request from `fix/sync-main-<sha>` into `dev` if `dev` lacks that revision, enables native auto-merge with a merge commit, updates the branch if `dev` moves, and waits until it is merged. It needs no approval or manual action, and the `dev` rules apply without exceptions.
 
-Merge that pull request with a **merge commit**: squash or rebase do not preserve ancestry. If it is behind or has conflicts, **Update branch** or **Resolve conflicts** update the sync branch. While `dev` does not contain `main`, a pull request from `dev` to `main` stays out of date and cannot be merged.
+The run fails and reports the pull request in its summary if there are conflicts, `verify` fails, conversations remain unresolved, the pull request is closed, its state or conversations cannot be read, the branch cannot be compared or updated, auto-merge cannot be enabled, or it is not merged in time (80 reads 30 seconds apart, with a 50-minute limit for the job). If auto-merge was already enabled and the branch is up to date, GitHub merges once the cause is fixed. If the branch fell behind or auto-merge was never enabled, running the workflow again resumes the pull request as long as `main` has not moved.
+
+It uses `DEV_SYNC_PAT`, with contents and pull request write access, to create the pull request, enable auto-merge and update the branch: with `GITHUB_TOKEN`, CI would wait for manual approval. State is read with `GITHUB_TOKEN`. If `main` carries `.github/workflows/` changes that `dev` lacks, the token also needs workflows write access. While `dev` lacks `main`, a pull request into `main` is out of date and cannot be merged.
 
 ## Current Revision, Retries and Rollback
 
 Only the head of `main` publishes. `scripts/current-revision.mjs` asks the GitHub API when deciding the deployment and again right before Firebase, `process-release` and `publish-chat-knowledge`. If the revision fell behind or GitHub cannot confirm it, the job fails without running that effect or the ones depending on it. The check is not atomic with the effect; publications are serialized, so the run for the newer revision executes afterwards.
 
-To retry: use **Run workflow** on `main`, or re-run the run of the current head. An older run fails on purpose. If `main` moved during a run, the next one completes the pending work.
+To retry: use **Run workflow** on `main`, or **Re-run all jobs** on the current head run (re-running only failed jobs fails on purpose: the publication is rebuilt on every attempt). An older run fails on purpose. If `main` moved during a run, the next one completes the pending work.
 
 To roll back:
 
-1. Revert the change on `main` through a PR. The revert is a new head and is published the normal way.
+1. Revert the change with a new version (`release/X.Y.Z` into `main`). The revert is a new head and is published the normal way.
 2. Do not revert `#email=` support in unsubscription (`src/index.html` and the unsubscribe page): notifications already sent use that link.
 3. A rollback from the Firebase console is only an emergency measure for the site: it also restores the publication marker, and the scheduled run will deploy `main` again. Finish the revert before that run or disable the workflow meanwhile. It does not undo notifications or chat knowledge, and must not pick a version without `#email=` support.
 

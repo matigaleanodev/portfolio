@@ -116,6 +116,21 @@ describe('BlogPostPage', () => {
     expect(host.querySelector('.blog-post-loading')).toBeNull();
   });
 
+  it('muestra el estado editorial de la vista previa y nada en un articulo publicado', () => {
+    const status = (post: BlogPost) => {
+      getPostBySlugMock.mockReturnValue(of(post));
+      const fixture = TestBed.createComponent(BlogPostPage);
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement)
+        .querySelector('.blog-post__meta .editorial-status')
+        ?.textContent?.trim();
+    };
+
+    expect(status(postMock)).toBeUndefined();
+    expect(status({ ...postMock, editorialStatus: 'draft' })).toBe('Borrador');
+    expect(status({ ...postMock, editorialStatus: 'scheduled' })).toBe('Programado');
+  });
+
   it('deberia mostrar la carga sin contenido anterior mientras llega otro post', () => {
     const fixture = TestBed.createComponent(BlogPostPage);
     fixture.detectChanges();
