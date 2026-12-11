@@ -1,5 +1,46 @@
 [
   {
+    "slug": "daywave",
+    "title": "Daywave",
+    "excerpt": "Una canción por día, la misma para todos, con una nota breve para escucharla de otra manera. El estreno editorial es el 1 de enero de 2027.",
+    "productType": "Descubrimiento musical diario",
+    "primarySignal": "Una canción compartida por día",
+    "proof": "El sitio ya está en línea con la vista previa del lanzamiento. Cuando arranque el 1/1/2027 va a mostrar la canción del día, un archivo cronológico y la reproducción con el reproductor oficial de Spotify, que solo se carga cuando el visitante lo pide.",
+    "role": "Diseñé y desarrollé el frontend público, el contrato con la API y el estado de espera previo al estreno.",
+    "architecture": "Angular standalone con TypeScript estricto y Tailwind, publicado como Worker de Cloudflare con recursos estáticos. La API serverless vive en AWS con Lambda, DynamoDB y CDK. La API decide la edición de cada día, no el navegador.",
+    "date": "2026-11-08",
+    "coverImage": "/assets/daywave.webp",
+    "stack": [
+      "Angular",
+      "TypeScript",
+      "Tailwind CSS",
+      "Cloudflare Workers",
+      "AWS CDK"
+    ],
+    "links": [
+      {
+        "label": "Ver Daywave",
+        "url": "https://daywave.matiasgaleano.dev",
+        "icon": "play",
+        "primary": true
+      },
+      {
+        "label": "Repositorio del sitio",
+        "url": "https://github.com/matigaleanodev/daywave",
+        "icon": "code",
+        "primary": false
+      },
+      {
+        "label": "Repositorio de la API",
+        "url": "https://github.com/matigaleanodev/daywave-api",
+        "icon": "code",
+        "primary": false
+      }
+    ],
+    "featured": false,
+    "order": 1
+  },
+  {
     "slug": "modo-playa",
     "title": "Modo Playa",
     "excerpt": "Un catálogo público para encontrar alojamientos y un panel privado para que cada propietario administre los suyos. Las dos aplicaciones comparten una API multi-tenant.",
@@ -44,7 +85,41 @@
       }
     ],
     "featured": true,
-    "order": 1
+    "order": 2
+  },
+  {
+    "slug": "nora",
+    "title": "Nora",
+    "excerpt": "App Android para técnicos independientes que necesitan presupuestar trabajos y organizar visitas desde el teléfono, incluso sin conexión.",
+    "productType": "App Android sin conexión",
+    "primarySignal": "Presupuestos y visitas en el dispositivo",
+    "proof": "Cargás los ítems de un presupuesto, generás un PDF para compartir desde Android y agendás la visita con un recordatorio local.",
+    "role": "Diseñé y desarrollé el flujo de presupuestos, la generación del PDF y la agenda de visitas.",
+    "architecture": "La interfaz usa Angular Native y Expo. SQLite guarda los datos y el teléfono genera el PDF. El flujo funciona sin cuenta ni servidor.",
+    "date": "2026-11-22",
+    "coverImage": "/assets/nora.png",
+    "stack": [
+      "Angular Native",
+      "TypeScript",
+      "Expo",
+      "SQLite"
+    ],
+    "links": [
+      {
+        "label": "Repositorio de Nora",
+        "url": "https://github.com/matigaleanodev/nora-app",
+        "icon": "code",
+        "primary": true
+      },
+      {
+        "label": "Mis expectativas con Angular Native",
+        "url": "/blog/mis-expectativas-con-angular-native",
+        "icon": "bookopen",
+        "primary": false
+      }
+    ],
+    "featured": false,
+    "order": 3
   },
   {
     "slug": "foodly-notes",
@@ -97,7 +172,42 @@
       }
     ],
     "featured": false,
-    "order": 2
+    "order": 4
+  },
+  {
+    "slug": "matinotas",
+    "title": "Matinotas",
+    "excerpt": "Mi cuaderno personal: ideas, proyectos y cosas que vale la pena mirar de cerca, escritas para leer sin saber programar y con letra a mano, flechas y márgenes garabateados.",
+    "productType": "Cuaderno personal",
+    "primarySignal": "Notas con dibujos y anotaciones",
+    "proof": "El sitio está publicado en notas.matiasgaleano.dev con portada, listado de notas, lectura adaptada a teléfono, tablet y escritorio, feed RSS y vistas previas al compartir. Las animaciones se apagan si el sistema pide menos movimiento.",
+    "role": "Diseñé el sitio y su sistema de recursos gráficos, y lo desarrollé de punta a punta.",
+    "architecture": "Astro genera un sitio estático con TypeScript estricto, Tailwind CSS y GSAP. Cada nota es Markdown con recursos gráficos de un conjunto cerrado y se publica como Worker de Cloudflare de solo recursos estáticos. Vitest y Playwright validan el resultado.",
+    "date": "2026-12-10",
+    "coverImage": "/assets/matinotas.webp",
+    "stack": [
+      "Astro",
+      "TypeScript",
+      "Tailwind CSS",
+      "GSAP",
+      "Cloudflare Workers"
+    ],
+    "links": [
+      {
+        "label": "Leer Matinotas",
+        "url": "https://notas.matiasgaleano.dev",
+        "icon": "bookopen",
+        "primary": true
+      },
+      {
+        "label": "Repositorio del sitio",
+        "url": "https://github.com/matigaleanodev/matinotas",
+        "icon": "code",
+        "primary": false
+      }
+    ],
+    "featured": false,
+    "order": 5
   },
   {
     "slug": "portfolio",
@@ -150,40 +260,6 @@
       }
     ],
     "featured": false,
-    "order": 3
-  },
-  {
-    "slug": "nora",
-    "title": "Nora",
-    "excerpt": "App Android para técnicos independientes que necesitan presupuestar trabajos y organizar visitas desde el teléfono, incluso sin conexión.",
-    "productType": "App Android sin conexión",
-    "primarySignal": "Presupuestos y visitas en el dispositivo",
-    "proof": "Cargás los ítems de un presupuesto, generás un PDF para compartir desde Android y agendás la visita con un recordatorio local.",
-    "role": "Diseñé y desarrollé el flujo de presupuestos, la generación del PDF y la agenda de visitas.",
-    "architecture": "La interfaz usa Angular Native y Expo. SQLite guarda los datos y el teléfono genera el PDF. El flujo funciona sin cuenta ni servidor.",
-    "date": "2026-11-22",
-    "coverImage": "/assets/nora.png",
-    "stack": [
-      "Angular Native",
-      "TypeScript",
-      "Expo",
-      "SQLite"
-    ],
-    "links": [
-      {
-        "label": "Repositorio de Nora",
-        "url": "https://github.com/matigaleanodev/nora-app",
-        "icon": "code",
-        "primary": true
-      },
-      {
-        "label": "Mis expectativas con Angular Native",
-        "url": "/blog/mis-expectativas-con-angular-native",
-        "icon": "bookopen",
-        "primary": false
-      }
-    ],
-    "featured": false,
-    "order": 4
+    "order": 6
   }
 ]

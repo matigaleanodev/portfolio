@@ -9,7 +9,15 @@
   </url>
 
   <url>
+    <loc>https://matiasgaleano.dev/projects/daywave</loc>
+  </url>
+
+  <url>
     <loc>https://matiasgaleano.dev/projects/modo-playa</loc>
+  </url>
+
+  <url>
+    <loc>https://matiasgaleano.dev/projects/nora</loc>
   </url>
 
   <url>
@@ -17,11 +25,11 @@
   </url>
 
   <url>
-    <loc>https://matiasgaleano.dev/projects/portfolio</loc>
+    <loc>https://matiasgaleano.dev/projects/matinotas</loc>
   </url>
 
   <url>
-    <loc>https://matiasgaleano.dev/projects/nora</loc>
+    <loc>https://matiasgaleano.dev/projects/portfolio</loc>
   </url>
 
 </urlset>

@@ -24,5 +24,5 @@ links:
     icon: bookopen
     primary: false
 featured: false
-order: 4
+order: 3
 ---
