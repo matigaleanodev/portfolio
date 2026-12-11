@@ -189,6 +189,10 @@ test('el error del listado ofrece reintentar y recupera sin recargar', async ({ 
 test('de una ruta inexistente a un artículo válido, con metadatos, sin recargar', async ({
   page,
 }) => {
+  test.skip(
+    process.env['PORTFOLIO_E2E_BUILD'] !== 'true',
+    'Requiere el build de producción: usa el index.html de dist y el rewrite de Hosting.',
+  );
   // Reproduce el rewrite de Hosting: un slug ausente recibe el HTML de la aplicación.
   const shell = readFileSync(join(process.cwd(), 'dist/portfolio/browser/index.html'), 'utf8');
   await page.route(/\/(blog|assets\/blog\/posts)\/no-existe(\.json)?$/, (route) =>

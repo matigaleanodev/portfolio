@@ -153,7 +153,7 @@ npx playwright install --with-deps chromium
 PORTFOLIO_E2E_BUILD=true npm run test:e2e
 ```
 
-`npm run test:e2e` without the variable starts the development server and skips the HTML and Hosting tests.
+`npm run test:e2e` without the variable starts the development server and skips the HTML and Hosting tests, plus those that declare they require the production build.
 
 ## Pull Request Integration
 
