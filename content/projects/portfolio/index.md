@@ -37,5 +37,5 @@ links:
     icon: code
     primary: false
 featured: false
-order: 3
+order: 6
 ---
