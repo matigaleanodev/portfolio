@@ -35,7 +35,7 @@ Diseñar es una de las cosas que más me cuestan como desarrollador. Por eso, en
 
 La primera tanda fueron tres propuestas: un cuaderno, un tablero y una revista. Las descarté las tres. Compartían la misma estructura y lo único que cambiaba era el color y la tipografía, así que parecían un blog básico con otro tema aplicado. De ese descarte salió un criterio que usé el resto del proyecto: dos portadas tienen que poder distinguirse en escala de grises, sin logo, sin leer el texto y con la misma letra. Si no, la diferencia es decoración.
 
-![Las tres propuestas descartadas de la portada de Matinotas en escala de grises: cuaderno, tablero y revista. Las tres repiten la misma estructura, con el nombre arriba, una nota de Foodly Notes con su imagen y otra nota al costado.](./propuestas-descartadas.webp)
+[![Las tres propuestas descartadas de la portada de Matinotas en escala de grises: cuaderno, tablero y revista. Las tres repiten la misma estructura, con el nombre arriba, una nota de Foodly Notes con su imagen y otra nota al costado.](./propuestas-descartadas.webp)](./propuestas-descartadas.webp)
 
 Después vinieron pruebas con recortes de papel, capturas reales y gestos escritos a mano al margen de las imágenes. Llegué a dos refinamientos y me quedé con la composición de uno y el subrayado bicolor del otro; ese recorrido lo conté con más detalle en [Diseñar también es descartar](https://notas.matiasgaleano.dev/notas/disenar-tambien-es-descartar). La identidad terminó con pocas piezas: papel crema, tinta casi negra, un bordó, un amarillo de marcador, una serif para los títulos, otra para leer y una letra manuscrita para las anotaciones.
 
@@ -78,15 +78,17 @@ Esa separación tiene un costo: declarar un recurso y ubicarlo son dos pasos. A 
 
 [![El recorrido de una nota](/diagrams/matinotas-note-rendering.c90d24bdcc54.png)](/diagrams/matinotas-note-rendering.html)
 
+[Explorar el recorrido de una nota](/diagrams/matinotas-note-rendering.html).
+
 ## Del prototipo al sitio
 
 Un prototipo muestra una página con textos de muestra. El sitio tiene que aguantar cualquier nota que escriba después. Buena parte del trabajo fue convertir decisiones visuales en reglas que no se rompan con contenido real.
 
 Los comentarios de una captura tienen que señalar el mismo lugar en cualquier ancho de pantalla, y en el celular no entran en el margen, así que pasan al flujo del texto. Los dibujos a mano no se estiran, por eso salen de un catálogo y sus rótulos tienen un largo máximo. Y la portada cambió respecto del prototipo para aguantar títulos largos y para tener algo que mostrar cuando todavía no hay notas.
 
-![La misma nota de Matinotas en escritorio y en celular. En escritorio, los comentarios escritos a mano están en los márgenes y señalan la captura con flechas; en el celular pasan debajo de la captura como una lista numerada.](./nota-escritorio-y-celular.webp)
+[![La misma nota de Matinotas en escritorio y en celular. En escritorio, los comentarios escritos a mano están en los márgenes y señalan la captura con flechas; en el celular pasan debajo de la captura como una lista numerada.](./nota-escritorio-y-celular.webp)](./nota-escritorio-y-celular.webp)
 
-![La portada de referencia aprobada al lado de la portada publicada de Matinotas. Las dos conservan el nombre subrayado y el papelito amarillo; la publicada suma una línea bajo el menú y muestra una nota real destacada.](./portada-referencia-y-publicada.webp)
+[![La portada de referencia aprobada al lado de la portada publicada de Matinotas. Las dos conservan el nombre subrayado y el papelito amarillo; la publicada suma una línea bajo el menú y muestra una nota real destacada.](./portada-referencia-y-publicada.webp)](./portada-referencia-y-publicada.webp)
 
 ## El movimiento también es diseño
 
