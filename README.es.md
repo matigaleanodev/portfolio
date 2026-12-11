@@ -96,7 +96,7 @@ Las pruebas sobre el build necesitan además `npm ci --prefix tools/firebase-cli
 
 ## Version
 
-Versión actual de la aplicación: **1.4.0**
+Versión actual de la aplicación: **1.5.0**
 
 ## Revisión de diseño y accesibilidad
 
