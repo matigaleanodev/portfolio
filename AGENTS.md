@@ -17,7 +17,8 @@ Si existe un workspace con AGENTS.md en los directorios padre, leerlo explícita
 
 ## Desarrollo y verificación
 
-- npm ci instala; npm start prepara contenido e inicia Angular.
+- npm ci instala; npm start prepara contenido en vista previa (incluye borradores y programados) e inicia Angular.
+- Correr npm run build:content antes de commitear artefactos generados; build:app rechaza los de vista previa.
 - npm run build compila contenido y aplicación; npm test ejecuta tests.
 - npm run test:e2e verifica navegador cuando el cambio lo requiere.
 - npm run build:diagrams regenera diagramas solo ante cambios intencionales de sus fuentes.

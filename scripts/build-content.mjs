@@ -6,6 +6,13 @@ import { marked, Renderer } from 'marked';
 import hljs from 'highlight.js';
 import sanitizeHtml from 'sanitize-html';
 import { publishDiagrams } from './publish-diagrams.mjs';
+import { createPostMediaPublisher } from './publish-post-media.mjs';
+import {
+  PREVIEW_MODE,
+  PRODUCTION_MODE,
+  resolveContentMode,
+  writeContentMode,
+} from './content-mode.mjs';
 
 const rootDir = process.cwd();
 const contentDir = path.join(rootDir, 'content');
@@ -30,19 +37,26 @@ marked.setOptions({
   breaks: false,
 });
 
-export async function runBuildContent(now = new Date()) {
+// Producción es el modo por defecto. La vista previa (`--preview`) solo la usa `npm start`:
+// suma borradores y programados al listado y al detalle, nunca a RSS, sitemap ni chat.
+export async function runBuildContent(now = new Date(), { mode = PRODUCTION_MODE } = {}) {
+  if (![PRODUCTION_MODE, PREVIEW_MODE].includes(mode)) {
+    throw new Error(`Unknown content mode "${mode}"`);
+  }
   await ensureDirectory(assetsDir);
   await ensureDirectory(contentDir);
   await ensureDirectory(publicDir);
   await ensureDirectory(generatedChatDir);
 
   const projects = await loadProjects();
-  const posts = await loadPosts(now);
+  const media = await createPostMediaPublisher(rootDir);
+  const posts = await loadPosts(now, mode, media);
   const imageSizes = await publishDiagrams(rootDir, projects, posts.details);
+  for (const [source, size] of media.sizes) imageSizes.set(source, size);
   for (const post of posts.details) {
     post.contentHtml = declareImageSizes(post.contentHtml, imageSizes);
   }
-  const chatKnowledge = buildChatKnowledge(projects, posts.details);
+  const chatKnowledge = buildChatKnowledge(projects, posts.published);
 
   await fs.writeFile(projectsOutputPath, `${JSON.stringify(projects, null, 2)}\n`);
 
@@ -55,19 +69,26 @@ export async function runBuildContent(now = new Date()) {
     await fs.writeFile(outputPath, `${JSON.stringify(post, null, 2)}\n`);
   }
 
-  await fs.writeFile(rssOutputPath, buildRss(posts.details));
-  await fs.writeFile(sitemapBlogOutputPath, buildSitemap(posts.details));
+  await fs.writeFile(rssOutputPath, buildRss(posts.published));
+  await fs.writeFile(sitemapBlogOutputPath, buildSitemap(posts.published));
   await fs.writeFile(chatKnowledgeOutputPath, `${JSON.stringify(chatKnowledge, null, 2)}\n`);
+  await writeContentMode(rootDir, mode);
 
   console.log(`Generated ${projects.length} projects.`);
   console.log(`Generated ${posts.index.length} blog index entries.`);
   console.log(`Generated ${posts.details.length} blog post artifacts.`);
   console.log('Generated rss.xml and sitemap-blog.xml.');
   console.log('Generated chat knowledge artifact.');
+  if (mode === PREVIEW_MODE) {
+    const unpublished = posts.details.length - posts.published.length;
+    console.log(
+      `Local preview: ${unpublished} drafts or scheduled posts included. Not for production.`,
+    );
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  await runBuildContent();
+  await runBuildContent(new Date(), { mode: resolveContentMode(process.argv.slice(2)) });
 }
 
 async function loadProjects() {
@@ -142,10 +163,11 @@ async function loadProjects() {
   return projects.sort((left, right) => left.order - right.order);
 }
 
-async function loadPosts(now) {
+async function loadPosts(now, mode, media) {
   const files = await getIndexMarkdownFiles(postsDir);
   const slugRegistry = new Set();
   const visiblePosts = [];
+  const publicationDay = getPublicationDay(now);
 
   for (const filePath of files) {
     const entry = await parseMarkdownFile(filePath);
@@ -175,17 +197,30 @@ async function loadPosts(now) {
     const canonicalUrl = stringifyOptional(entry.data.canonicalUrl) ?? `${siteUrl}/blog/${slug}`;
     const ogImage = resolveOgImage(stringifyOptional(entry.data.ogImage), slug);
 
-    if (!isDraft && postDate <= getPublicationDay(now)) {
+    const editorialStatus = isDraft ? 'draft' : postDate > publicationDay ? 'scheduled' : null;
+
+    if (!editorialStatus || mode === PREVIEW_MODE) {
+      // Las imágenes propias se publican solo para artículos incluidos en esta corrida.
+      const postFolder = path.dirname(filePath);
+      const label = relative(filePath);
+      const coverImage = entry.data.coverImage?.trim();
       visiblePosts.push({
         slug,
         title: entry.data.title.trim(),
         excerpt: entry.data.excerpt.trim(),
         date: postDate,
         ...(updatedAt ? { updatedAt } : {}),
+        ...(editorialStatus ? { editorialStatus } : {}),
         tags: entry.data.tags.map((value) => value.trim()),
-        ...(entry.data.coverImage != null ? { coverImage: entry.data.coverImage.trim() } : {}),
+        ...(coverImage
+          ? {
+              coverImage: media.isLocalReference(coverImage)
+                ? await media.publish(slug, postFolder, coverImage, label)
+                : coverImage,
+            }
+          : {}),
         readingTimeMinutes,
-        contentHtml,
+        contentHtml: await media.rewriteHtml(slug, postFolder, contentHtml, label),
         headings,
         seo: {
           title: `${entry.data.title.trim()} | Matias Galeano`,
@@ -202,6 +237,7 @@ async function loadPosts(now) {
   return {
     index: visiblePosts.map(({ contentHtml, seo, headings, ...indexEntry }) => indexEntry),
     details: visiblePosts,
+    published: visiblePosts.filter((post) => !post.editorialStatus),
   };
 }
 

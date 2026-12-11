@@ -6,6 +6,8 @@ export interface BlogPostSummary {
   tags: string[];
   coverImage?: string;
   readingTimeMinutes: number;
+  // Solo existe en la vista previa local de `npm start`; producción nunca lo genera.
+  editorialStatus?: 'draft' | 'scheduled';
 }
 
 export interface BlogPostSeo {

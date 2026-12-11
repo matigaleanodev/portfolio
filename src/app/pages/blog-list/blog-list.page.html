@@ -102,6 +102,11 @@
                 post.date | date: 'd MMM y' : '' : 'es-AR'
               }}</time>
               <span>{{ post.readingTimeMinutes }} min</span>
+              @if (post.editorialStatus) {
+                <span class="editorial-status">{{
+                  post.editorialStatus === 'draft' ? 'Borrador' : 'Programado'
+                }}</span>
+              }
             </p>
 
             <h2 class="blog-card__title">

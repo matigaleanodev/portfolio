@@ -201,6 +201,23 @@ describe('BlogListPage', () => {
     });
   });
 
+  it('marca borradores y programados solo cuando el contenido trae su estado', () => {
+    getPostsMock.mockReturnValue(
+      of([
+        { ...postsMock[0], slug: 'programado', editorialStatus: 'scheduled' as const },
+        { ...postsMock[1], slug: 'borrador', editorialStatus: 'draft' as const },
+        { ...postsMock[2], slug: 'publicado' },
+      ]),
+    );
+    fixture = TestBed.createComponent(BlogListPage);
+    fixture.detectChanges();
+
+    const cards = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.blog-card')];
+    expect(
+      cards.map((card) => card.querySelector('.editorial-status')?.textContent?.trim() ?? null),
+    ).toEqual(['Programado', 'Borrador', null]);
+  });
+
   it('deberia reordenar posts por fecha ascendente', () => {
     fixture = TestBed.createComponent(BlogListPage);
     const component = fixture.componentInstance;

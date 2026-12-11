@@ -1,11 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { assertProductionContent } from './content-mode.mjs';
 
 const rootDir = process.cwd();
 const outputDir = join(rootDir, '.generated');
 const outputPath = join(outputDir, 'release-manifest.json');
 const postsPath = join(rootDir, 'src', 'assets', 'blog', 'posts.json');
 const projectsPath = join(rootDir, 'src', 'assets', 'projects.json');
+
+// El manifiesto dispara el aviso por correo: nunca sale de artifacts de la vista previa.
+await assertProductionContent(rootDir);
 
 const [posts, projects] = await Promise.all([
   readJsonWithRetry(postsPath),
