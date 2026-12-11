@@ -160,21 +160,25 @@ describe('build-content pipeline', () => {
     }
     expect(diagramLinks.every((link) => link.url.startsWith('https://matiasgaleano.dev/diagrams/'))).toBe(true);
     expect(knowledge.projects.map((project) => project.slug)).toEqual([
+      'daywave',
       'modo-playa',
-      'foodly-notes',
-      'portfolio',
       'nora',
+      'foodly-notes',
+      'matinotas',
+      'portfolio',
     ]);
     expect(knowledge.projects.map((project) => project.links.find((link) => link.primary)?.url))
       .toEqual([
+        'https://daywave.matiasgaleano.dev/',
         'https://play.google.com/store/apps/details?id=io.modoplay.app',
-        'https://play.google.com/store/apps/details?id=io.matiasgaleano.foodlynotes',
-        'https://matiasgaleano.dev/blog',
         'https://github.com/matigaleanodev/nora-app',
+        'https://play.google.com/store/apps/details?id=io.matiasgaleano.foodlynotes',
+        'https://notas.matiasgaleano.dev/',
+        'https://matiasgaleano.dev/blog',
       ]);
-    expect(knowledge.projects[0].highlights).toContain('Proyecto destacado del portfolio.');
-    expect(knowledge.projects[2].searchText).toContain('SSM Parameter Store');
-    expect(knowledge.projects[3].links).toContainEqual(expect.objectContaining({
+    expect(knowledge.projects[1].highlights).toContain('Proyecto destacado del portfolio.');
+    expect(knowledge.projects[5].searchText).toContain('SSM Parameter Store');
+    expect(knowledge.projects[2].links).toContainEqual(expect.objectContaining({
       url: 'https://matiasgaleano.dev/blog/mis-expectativas-con-angular-native',
     }));
     expect(
