@@ -32,6 +32,10 @@ Omit the slug to regenerate all. For another source repository, pass its checkou
 
 Run `npm run build`, `npm run lint`, `npm test -- --watch=false` and relevant Playwright tests. Version the source, rendered assets, manifest and referring Markdown together. CI verifies hashes and copies artifacts; it does not invoke Archify.
 
+## Repository viewers
+
+`public/architecture/<project>/<language>.html` hosts the interactive Archify viewers linked from the `portfolio-platform`, `nora-app` and `arturia` READMEs, in Spanish (`es`) and English (`en`). They are copied as-is from Archify's validated output for each repository's specification, stay outside the editorial manifest and are served without extension (`/architecture/nora/en`). `public/architecture/LICENSE.txt` keeps Archify's license. To update one, regenerate the HTML from the repository's current specification and replace the file.
+
 ## Verification
 
 All 18 artifacts passed Archify showcase validation (9/9), delivery, strict provenance checks and real Chromium browser checks. The manifest's `visualReview` field records Archify's optional capture gate, separately from automated validation. Local review inspected PNG previews; the original portfolio and observability diagrams also received light/dark capture review at two desktop sizes. Older receipts do not approve future edits.
