@@ -25,7 +25,7 @@ links:
     icon: server
     primary: false
   - label: Modo Playa Platform
-    url: https://github.com/matigaleanodev/modo-playa-platform
+    url: https://github.com/matigaleanodev/modo-playa-overview
     icon: bookopen
     primary: false
   - label: Repositorio de la API
