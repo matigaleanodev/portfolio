@@ -34,7 +34,7 @@ Run `npm run build`, `npm run lint`, `npm test -- --watch=false` and relevant Pl
 
 ## Repository viewers
 
-`public/architecture/<project>/<language>.html` hosts the interactive Archify viewers linked from the `portfolio-platform`, `nora-app` and `arturia` READMEs, in Spanish (`es`) and English (`en`). They are copied as-is from Archify's validated output for each repository's specification, stay outside the editorial manifest and are served without extension (`/architecture/nora/en`). `public/architecture/LICENSE.txt` keeps Archify's license. To update one, regenerate the HTML from the repository's current specification and replace the file.
+`public/architecture/<project>/<language>.html` hosts the interactive Archify viewers linked from the `portfolio-platform`, `nora-app`, `arturia` and `matinotas` READMEs, in Spanish (`es`) and English (`en`). They are copied as-is from Archify's validated output for each repository's specification, stay outside the editorial manifest and are served without extension (`/architecture/nora/en`). `public/architecture/LICENSE.txt` keeps Archify's license. To update one, regenerate the HTML from the repository's current specification and replace the file.
 
 ## Verification
 
