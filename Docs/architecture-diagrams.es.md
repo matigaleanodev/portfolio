@@ -34,7 +34,7 @@ Ejecutar `npm run build`, `npm run lint`, `npm test -- --watch=false` y los test
 
 ## Visores de los repositorios
 
-`public/architecture/<proyecto>/<idioma>.html` aloja los visores interactivos de Archify que enlazan los README de `portfolio-platform`, `nora-app`, `arturia` y `matinotas`, en español (`es`) e inglés (`en`). Se copian tal cual desde la salida validada de Archify a partir de la especificación de cada repositorio, no pasan por el manifiesto editorial y se sirven sin extensión (`/architecture/nora/es`). `public/architecture/LICENSE.txt` conserva la licencia de Archify. Para actualizarlos, regenerar el HTML desde la especificación vigente del repositorio y reemplazar el archivo.
+`public/architecture/<proyecto>/<idioma>.html` aloja los visores interactivos de Archify que enlazan los README de los repositorios `platform` (Daywave, Modo Playa, Foodly Notes y Portfolio), `nora-app`, `arturia` y `matinotas`, en español (`es`) e inglés (`en`). Se copian tal cual desde la salida validada de Archify a partir de la especificación de cada repositorio, no pasan por el manifiesto editorial y se sirven sin extensión (`/architecture/nora/es`). `public/architecture/LICENSE.txt` conserva la licencia de Archify. Para actualizarlos, regenerar el HTML desde la especificación vigente del repositorio y reemplazar el archivo.
 
 ## Verificación
 
