@@ -32,6 +32,10 @@ Sin slug se regeneran todos. Para fuentes de otro repositorio, pasar su checkout
 
 Ejecutar `npm run build`, `npm run lint`, `npm test -- --watch=false` y los tests Playwright relevantes. Versionar juntos fuente, artefactos, manifiesto y Markdown. CI verifica hashes y copia los archivos; no ejecuta Archify.
 
+## Visores de los repositorios
+
+`public/architecture/<proyecto>/<idioma>.html` aloja los visores interactivos de Archify que enlazan los README de los repositorios `platform` (Daywave, Modo Playa, Foodly Notes y Portfolio), `nora-app`, `arturia` y `matinotas`, en español (`es`) e inglés (`en`). Se copian tal cual desde la salida validada de Archify a partir de la especificación de cada repositorio, no pasan por el manifiesto editorial y se sirven sin extensión (`/architecture/nora/es`). `public/architecture/LICENSE.txt` conserva la licencia de Archify. Para actualizarlos, regenerar el HTML desde la especificación vigente del repositorio y reemplazar el archivo.
+
 ## Verificación
 
 Los 18 artefactos pasaron validación showcase de Archify (9/9), entrega, comprobación estricta de procedencia y controles en Chromium real. El campo `visualReview` del manifiesto registra la captura opcional de Archify, separada de la validación automática. La revisión local inspeccionó las vistas previas PNG; los dos diagramas iniciales de portfolio y observabilidad tuvieron además revisión de capturas claras y oscuras en dos tamaños de escritorio. Los recibos anteriores no aprueban ediciones futuras.
