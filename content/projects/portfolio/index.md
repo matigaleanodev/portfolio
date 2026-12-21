@@ -25,7 +25,7 @@ links:
     icon: server
     primary: false
   - label: Portfolio Platform
-    url: https://github.com/matigaleanodev/portfolio-platform
+    url: https://github.com/matigaleanodev/portfolio-overview
     icon: bookopen
     primary: false
   - label: Repositorio del sitio
