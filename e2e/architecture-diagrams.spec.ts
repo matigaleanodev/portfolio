@@ -14,20 +14,24 @@ test('los enlaces editoriales llevan a diagramas estáticos sin JavaScript', asy
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
 
-  await page.goto('/');
   for (const [name, slug] of [
     ['Portfolio', 'portfolio-ecosystem'],
     ['Modo Playa', 'modo-playa-ecosystem'],
     ['Foodly Notes', 'foodly-notes-ecosystem'],
   ]) {
-    await page.getByRole('link', { name: `Ver proyecto ${name}`, exact: true }).click();
+    await page.goto('/');
+    if (name === 'Portfolio') {
+      // El Bento de la home no incluye Portfolio: su ficha se abre por URL.
+      await page.goto('/projects/portfolio');
+    } else {
+      await page.getByRole('link', { name: `Ver proyecto ${name}`, exact: true }).click();
+    }
     await expect(
       page.getByRole('link', {
         name: `Explorar arquitectura de ${name} (abre en una pestaña nueva)`,
         exact: true,
       }),
     ).toHaveAttribute('href', `/diagrams/${slug}.html`);
-    await page.getByRole('link', { name: 'Volver a proyectos' }).click();
   }
 
   await page.goto('/blog/cuando-docker-logs-dejo-de-ser-suficiente-en-produccion');

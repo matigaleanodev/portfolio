@@ -10,11 +10,13 @@
         No se pudieron cargar los proyectos. Recargá la página para volver a intentar.
       </p>
     } @else {
-      <div class="projects-grid">
-        @for (project of sortedProjects(); track project.slug) {
-          <app-project-card [project]="project" />
+      <ul class="bento" role="list" [attr.data-count]="bentoItems().length">
+        @for (project of bentoItems(); track project.slug) {
+          <li class="bento__item" [attr.data-slug]="project.slug">
+            <app-bento-card [project]="project" />
+          </li>
         }
-      </div>
+      </ul>
     }
   </div>
 </section>

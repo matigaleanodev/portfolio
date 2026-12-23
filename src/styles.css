@@ -94,10 +94,15 @@ body {
   background-color: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 600;
-  transform: translateY(-200%);
+  /* Fuera del viewport y sin opacidad: tampoco aparece en capturas que exceden la ventana. */
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(-100% - 2rem));
 }
 
 .skip-link:focus {
+  opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
 }
 

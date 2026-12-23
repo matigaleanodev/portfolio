@@ -216,21 +216,18 @@ test.describe('colores forzados', () => {
   });
 });
 
-test('una portada de proyecto que falla no desborda su tarjeta', async ({ page }) => {
-  await page.route(/\/assets\/(modo_playa|foodly-notes|portfolio-platform|nora)\./, (route) =>
-    route.abort(),
-  );
+test('una captura del Bento que falla no desborda la página ni su tarjeta', async ({ page }) => {
+  await page.route(/\/assets\/projects\/bento\//, (route) => route.abort());
   await page.goto('/');
-  const image = page.locator('.project-card__image').first();
-  await image.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => image.evaluate((element: HTMLImageElement) => element.complete))
-    .toBe(true);
+  await page.locator('.bento-card').first().waitFor();
 
-  expect(await image.evaluate((element) => element.scrollHeight <= element.clientHeight + 1)).toBe(
-    true,
-  );
-  await expect(image).toHaveAccessibleName(/^Ilustración del producto: /);
+  const overflow = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    cards: [...document.querySelectorAll<HTMLElement>('.bento-card')].some(
+      (card) => card.scrollWidth > card.clientWidth + 1,
+    ),
+  }));
+  expect(overflow).toEqual({ page: false, cards: false });
 });
 
 test('un artículo inexistente no hereda metadatos y se excluye del índice', async ({ page }) => {
