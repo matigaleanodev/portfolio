@@ -6,6 +6,20 @@
   <description>Posts tecnicos en español sobre Angular, NestJS, AWS, arquitectura y producto.</description>
   <language>es-ar</language>
   <item>
+    <title>Diseñar primero, programar después: mi experiencia con Astro</title>
+    <link>https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro</link>
+    <guid>https://matiasgaleano.dev/blog/disenar-primero-programar-despues-mi-experiencia-con-astro</guid>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Cómo fue mi primer proyecto con Astro, fuera de mi stack habitual y con el diseño guiando el desarrollo: de las portadas descartadas a la forma de escribir cada nota.</description>
+  </item>
+  <item>
+    <title>Cómo modelo el estado y el historial de un proceso asíncrono en PostgreSQL</title>
+    <link>https://matiasgaleano.dev/blog/estado-historial-procesos-postgresql</link>
+    <guid>https://matiasgaleano.dev/blog/estado-historial-procesos-postgresql</guid>
+    <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Tipo de proceso, ejecución, estado actual e historial cumplen responsabilidades distintas. Un modelo en PostgreSQL para seguir trabajo asíncrono, controlar transiciones y conservar evidencia de sus intentos.</description>
+  </item>
+  <item>
     <title>Procesamiento asíncrono con SQS y Lambda: orden, reintentos y fallos</title>
     <link>https://matiasgaleano.dev/blog/procesamiento-asincrono-sqs-lambda</link>
     <guid>https://matiasgaleano.dev/blog/procesamiento-asincrono-sqs-lambda</guid>

@@ -169,11 +169,11 @@ describe('build-content pipeline', () => {
     ]);
     expect(knowledge.projects.map((project) => project.links.find((link) => link.primary)?.url))
       .toEqual([
-        'https://daywave.matiasgaleano.dev/',
+        'https://daywave.club/',
         'https://play.google.com/store/apps/details?id=io.modoplay.app',
         'https://github.com/matigaleanodev/nora-app',
         'https://play.google.com/store/apps/details?id=io.matiasgaleano.foodlynotes',
-        'https://notas.matiasgaleano.dev/',
+        'https://matinotas.com/',
         'https://matiasgaleano.dev/blog',
       ]);
     expect(knowledge.projects[1].highlights).toContain('Proyecto destacado del portfolio.');
