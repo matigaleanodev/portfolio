@@ -2,7 +2,7 @@
 
 [English](DESIGN.md)
 
-Revisión 6. Este repositorio es la fuente de las decisiones visuales del ecosistema; los demás repositorios adaptan una revisión numerada y no la redefinen. Todo cambio de token o de regla obligatoria incrementa la revisión. Los tokens en formato legible por herramientas están en el encabezado de [DESIGN.md](DESIGN.md).
+Revisión 7. Este repositorio es la fuente de las decisiones visuales del ecosistema; los demás repositorios adaptan una revisión numerada y no la redefinen. Todo cambio de token o de regla obligatoria incrementa la revisión. Los tokens en formato legible por herramientas están en el encabezado de [DESIGN.md](DESIGN.md).
 
 Las reglas **DEBE** son criterios de aceptación. Las reglas **CONVIENE** son recomendaciones que admiten desvíos con motivo registrado. Los valores _derivados_ completan la paleta base y la identidad; ver Origen de los valores.
 
@@ -448,7 +448,8 @@ La sección de proyectos de la portada es un Bento Grid asimétrico de tarjetas 
 - El orden de prioridad define la composición: Daywave, Modo Playa, Nora, Foodly Notes, Matinotas, Arturia. La card de Arturia usa su identidad provisoria (los temas Saber y Saber Alter de su cliente web, capturas de su modo de prueba) y debe rehacerse cuando cierre su sesión de identidad visual. El registro es `bento-projects.ts`. Los proyectos fuera del registro (Portfolio) conservan su ficha, su entrada en el sitemap y sus enlaces, pero no aparecen en la portada.
 - Excepción justificada a la regla sin hex crudos: la paleta de cada producto vive como propiedades personalizadas acotadas (`--bn-*`) dentro de `.bento-card[data-project]`, nunca en la cáscara compartida. Solo Daywave y Arturia siguen `prefers-color-scheme`; los demás productos conservan su identidad en ambos temas. Texto y controles mantienen al menos 4,5:1 y 3:1 dentro de cada paleta.
 - Las tipografías de producto se cargan solo para el Bento (Newsreader, Quicksand, Caveat e Instrument Serif, todas OFL, subconjunto latino, `font-display: swap`) con nombres de familia propios para que no se filtren al resto del sitio.
-- Las tarjetas de la portada no muestran etiquetas de tecnología; las tecnologías quedan en la ficha del proyecto.
+- Las tarjetas de la portada no muestran etiquetas de tecnología. Muestran una única línea discreta con las tres primeras tecnologías del proyecto, con la voz de cada card (serif cursiva en Daywave, manuscrita en Foodly Notes y Matinotas, monoespaciada en Nora y Arturia); el stack completo queda en la ficha del proyecto.
+- El enlace «Saltar al contenido principal» permanece fuera del viewport y transparente hasta recibir el foco; nunca se ve durante la navegación normal y una prueba e2e lo cubre.
 - Grilla: una columna bajo 640px, seis columnas desde 640px y doce desde 960px. El orden del código es el orden de prioridad, así que la lectura y el teclado son semánticos.
 - La interacción sigue Tarjetas y etiquetas: un solo enlace estirado «Ver proyecto {nombre}», borde a `accent` en hover, anillo alrededor de la tarjeta en foco, sin elevación ni escala. Cada ilustración puede sumar una respuesta sutil y propia del producto (giro del vinilo, resaltador, zoom). `prefers-reduced-motion` la desactiva.
 

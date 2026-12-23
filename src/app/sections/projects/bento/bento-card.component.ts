@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Project } from '../../../models/project.model';
@@ -29,4 +29,6 @@ import { NoraArtComponent } from './arts/nora-art.component';
 })
 export class BentoCardComponent {
   readonly project = input.required<Project>();
+  /** Las primeras tecnologías de la ficha: una referencia discreta, no un listado completo. */
+  readonly stack = computed(() => this.project().stack.slice(0, 3));
 }

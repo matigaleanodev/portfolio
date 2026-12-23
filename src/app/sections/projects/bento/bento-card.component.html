@@ -26,6 +26,11 @@
     <p class="bento-card__type">{{ project().productType }}</p>
     <h3 class="bento-card__title">{{ project().title }}</h3>
     <p class="bento-card__excerpt">{{ project().excerpt }}</p>
+    <ul class="bento-card__stack" aria-label="Tecnologías">
+      @for (tech of stack(); track tech) {
+        <li>{{ tech }}</li>
+      }
+    </ul>
     <a
       [routerLink]="['/projects', project().slug]"
       [attr.aria-label]="'Ver proyecto ' + project().title"

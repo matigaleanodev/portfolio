@@ -8,6 +8,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-arturia-art',
   template: `
+    <div class="stage" aria-hidden="true"></div>
     <svg class="rhombus" viewBox="0 0 160 200" aria-hidden="true" focusable="false">
       <path d="M80 -20 170 100 80 220 -10 100Z" />
     </svg>
@@ -50,6 +51,11 @@ import { Component } from '@angular/core';
       display: block;
       overflow: hidden;
     }
+    .stage {
+      position: absolute;
+      inset: 0;
+      background: var(--bn-stage, none);
+    }
     .rhombus {
       position: absolute;
       top: 0;
@@ -74,10 +80,10 @@ import { Component } from '@angular/core';
       position: absolute;
       display: block;
       overflow: hidden;
-      border: 1px solid var(--bn-line);
+      border: 1px solid var(--bn-shot-line, var(--bn-line));
       border-radius: 0.75rem;
       background: var(--bn-panel);
-      box-shadow: 0 0.5rem 1.5rem rgb(32 43 64 / 0.16);
+      box-shadow: var(--bn-shot-shadow, 0 0.5rem 1.5rem rgb(32 43 64 / 0.16));
     }
     img {
       display: block;

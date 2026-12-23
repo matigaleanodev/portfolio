@@ -1,6 +1,6 @@
 ---
 name: Índigo de taller
-revision: 6
+revision: 7
 description: Visual system of matiasgaleano.dev, light and dark.
 colors:
   light-canvas: '#F3F4F7'
@@ -248,7 +248,7 @@ components:
 
 [Español](DESIGN.es.md)
 
-Revision 6. This repository is the source of the visual decisions of the ecosystem; other repositories adapt a numbered revision and do not redefine it. Any change to a token or a mandatory rule increases the revision. The token front matter lives in this file.
+Revision 7. This repository is the source of the visual decisions of the ecosystem; other repositories adapt a numbered revision and do not redefine it. Any change to a token or a mandatory rule increases the revision. The token front matter lives in this file.
 
 **MUST** rules are acceptance criteria. **SHOULD** rules are recommendations that may be deviated from with a recorded reason. Values marked _derived_ complete the base palette and identity; see Value origin.
 
@@ -694,7 +694,8 @@ The home projects section is an asymmetric Bento Grid of individually composed c
 - Priority order sets the composition: Daywave, Modo Playa, Nora, Foodly Notes, Matinotas, Arturia. Arturia's card uses its provisional identity (the Saber and Saber Alter themes of its web client, captures of its test mode) and must be redone when its visual identity session closes. The registry is `bento-projects.ts`. Projects outside the registry (Portfolio) keep their detail page, sitemap entry and links but do not appear on the home.
 - Justified exception to the no-raw-hex rule: each product's palette lives as scoped custom properties (`--bn-*`) inside `.bento-card[data-project]`, never in the shared shell. Only Daywave and Arturia follow `prefers-color-scheme`; the other products keep their identity in both themes. Text and controls keep at least 4.5:1 and 3:1 respectively inside each palette.
 - Product fonts are loaded only for the Bento (Newsreader, Quicksand, Caveat, Instrument Serif, all OFL, Latin subset, `font-display: swap`) under their own family names so they do not leak into the rest of the site.
-- Home cards show no technology chips; the technologies stay on the project detail page.
+- Home cards show no technology chips. They show a single discreet line with the first three technologies of the project, set in the voice of each card (serif italic for Daywave, handwriting for Foodly Notes and Matinotas, mono for Nora and Arturia), with the full stack on the project detail page.
+- The skip link stays outside the viewport and transparent until it receives focus; it is never visible during normal navigation, and an end-to-end test covers it.
 - Grid: one column below 640px, six columns from 640px and twelve from 960px. Source order is the priority order, so reading and keyboard order are semantic.
 - Interaction follows Cards and tags: one stretched “Ver proyecto {name}” link, border to `accent` on hover, ring around the card on focus, no lift or scale. Each art may add one subtle hover or focus response specific to the product (vinyl rotation, highlighter, zoom). `prefers-reduced-motion` disables it.
 

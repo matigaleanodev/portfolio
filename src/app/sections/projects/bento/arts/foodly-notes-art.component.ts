@@ -35,8 +35,11 @@ import { Component } from '@angular/core';
     }
     .screens {
       position: absolute;
-      inset: 0.5rem 0 0 auto;
-      width: 56%;
+      top: calc(50% + 0.25rem);
+      right: 0;
+      width: 54%;
+      aspect-ratio: 1028 / 713;
+      transform: translateY(-50%);
       margin: 0;
       -webkit-mask-image: linear-gradient(to right, transparent, black 22%);
       mask-image: linear-gradient(to right, transparent, black 22%);
@@ -65,6 +68,8 @@ import { Component } from '@angular/core';
       .screens {
         inset: 0.5rem 0 0 0;
         width: 100%;
+        aspect-ratio: auto;
+        transform: none;
         -webkit-mask-image: none;
         mask-image: none;
       }

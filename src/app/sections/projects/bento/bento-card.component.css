@@ -106,6 +106,24 @@
   color: var(--bn-muted);
   font-family: var(--bn-body-font, inherit);
 }
+/* Tecnologías: una línea discreta bajo el resumen; cada producto la viste con su propia voz. */
+.bento-card__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--bn-muted);
+  font: 400 0.8125rem/1.5 var(--bn-stack-font, var(--font-mono));
+}
+.bento-card__stack li + li::before {
+  content: var(--bn-stack-sep, '·');
+  margin-inline: 0.5em;
+  color: var(--bn-stack-sep-color, currentColor);
+  opacity: 0.7;
+}
+
 .bento-card__action {
   display: inline-flex;
   align-items: center;
@@ -341,6 +359,14 @@
     --bn-muted: #b9b5c5;
     --bn-line: #393643;
     --bn-gold: #d7b76a;
+    --bn-shot-line: #7a7589;
+    --bn-shot-shadow: 0 0 0 1px rgb(232 230 237 / 0.2), 0 1rem 2.5rem rgb(0 0 0 / 0.7);
+    --bn-stage: radial-gradient(
+      ellipse 60% 90% at 72% 50%,
+      #262633 0%,
+      #1a1a23 55%,
+      transparent 100%
+    );
     --bn-action-bg: #9f2946;
     --bn-action-hover-bg: #ad3151;
   }
@@ -348,6 +374,49 @@
 .bento-card[data-project='arturia'] .bento-card__title {
   font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
   line-height: 1;
+}
+
+/* Voz de cada producto en su línea de tecnologías. */
+.bento-card[data-project='daywave'] .bento-card__stack {
+  --bn-stack-font: 'Newsreader Bento', Georgia, serif;
+  --bn-stack-sep-color: var(--bn-amber);
+  font-size: 1rem;
+  font-style: italic;
+}
+.bento-card[data-project='modo-playa'] .bento-card__stack {
+  --bn-stack-font: 'Quicksand Bento', var(--font-sans);
+  --bn-stack-sep: '〰';
+  --bn-stack-sep-color: var(--bn-sea-mid);
+  font-weight: 600;
+}
+.bento-card[data-project='modo-playa'] .bento-card__stack li + li::before {
+  font-size: 0.6em;
+  vertical-align: 0.15em;
+}
+.bento-card[data-project='nora'] .bento-card__stack {
+  --bn-stack-sep: '/';
+  --bn-stack-sep-color: var(--bn-brand);
+  letter-spacing: 0.01em;
+}
+.bento-card[data-project='foodly-notes'] .bento-card__stack {
+  --bn-stack-font: 'Caveat Bento', cursive;
+  --bn-stack-sep: '+';
+  --bn-stack-sep-color: var(--bn-pink-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.bento-card[data-project='matinotas'] .bento-card__stack {
+  --bn-stack-font: 'Caveat Bento', cursive;
+  --bn-stack-sep: '/';
+  --bn-stack-sep-color: var(--bn-wine);
+  color: var(--bn-wine);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.bento-card[data-project='arturia'] .bento-card__stack {
+  --bn-stack-sep-color: var(--bn-gold);
 }
 
 /* Trazo rosa corto que abre los títulos en la app de Foodly Notes. */

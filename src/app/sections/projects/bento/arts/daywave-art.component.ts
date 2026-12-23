@@ -9,6 +9,10 @@ import { Component } from '@angular/core';
   selector: 'app-daywave-art',
   template: `
     <div class="rule" aria-hidden="true"></div>
+    <p class="pitch" aria-hidden="true">
+      <span class="pitch__edition">Edición 001 · 1 de enero de 2027</span>
+      <span class="pitch__line">Una canción<br />compartida<br />cada día.</span>
+    </p>
     <div class="stage" aria-hidden="true">
       <svg class="vinyl" viewBox="0 0 120 120" focusable="false">
         <defs>
@@ -49,13 +53,36 @@ import { Component } from '@angular/core';
       box-sizing: border-box;
     }
     .stage {
-      --s: min(36cqw, 72cqh);
+      --s: min(40cqw, 80cqh);
       position: absolute;
       top: 52%;
       right: 9cqw;
       width: var(--s);
       height: var(--s);
       transform: translateY(-50%);
+    }
+    .pitch {
+      position: absolute;
+      top: 1.75rem;
+      left: 1.5rem;
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      color: var(--bn-ink);
+    }
+    .pitch__edition {
+      color: var(--bn-accent);
+      font: 600 0.75rem/1.4 var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pitch__line {
+      font:
+        500 clamp(1.5rem, 1.1rem + 1.4cqw, 2.25rem) / 1.05 'Newsreader Bento',
+        Georgia,
+        serif;
+      letter-spacing: -0.02em;
+      opacity: 0.92;
     }
     .vinyl {
       position: absolute;
@@ -112,6 +139,17 @@ import { Component } from '@angular/core';
         Georgia,
         serif;
       letter-spacing: -0.045em;
+    }
+    /* Solo cuando la card tiene aire arriba: a otros anchos o alturas chocaría con el título. */
+    @container (max-width: 539px) {
+      .pitch {
+        display: none;
+      }
+    }
+    @container (max-height: 499px) {
+      .pitch {
+        display: none;
+      }
     }
     @media (max-width: 639px) {
       .stage {
