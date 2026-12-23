@@ -29,7 +29,9 @@ export default defineConfig({
         command: process.env['PORTFOLIO_E2E_BUILD'] === 'true'
           ? 'npm run serve:hosting'
           : // Las pruebas locales miran el contenido de producción, no la vista previa de `npm start`.
-            'npm run build:content && npx ng serve --host 0.0.0.0',
+            // Sin watch ni live reload: un cambio de archivos durante la corrida recargaba la página y
+            // rompía las pruebas que dependen del estado en memoria (p. ej. la búsqueda del blog).
+            'npm run build:content && npx ng serve --host 0.0.0.0 --no-watch --no-live-reload',
         url: 'http://localhost:4200',
         reuseExistingServer: !process.env['CI'],
         timeout: 120000,

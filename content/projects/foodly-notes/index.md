@@ -25,7 +25,7 @@ links:
     icon: server
     primary: false
   - label: Foodly Notes Platform
-    url: https://github.com/matigaleanodev/foodly-notes-platform
+    url: https://github.com/matigaleanodev/foodly-notes-overview
     icon: bookopen
     primary: false
   - label: Repositorio de la app

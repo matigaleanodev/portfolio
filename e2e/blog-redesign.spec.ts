@@ -128,9 +128,14 @@ test('búsqueda y orden sobreviven al regreso desde un artículo', async ({ page
   await page.goto('/blog');
   await page.waitForLoadState('networkidle');
   await search(page).fill('angular');
+  await expect(cards(page)).not.toHaveCount(0);
+  const newestFirst = await page.locator('.blog-card__title').allInnerTexts();
   await page.getByRole('radio', { name: 'Más viejos' }).check();
-  const titles = await page.locator('.blog-card__title').allInnerTexts();
+  // `check()` vuelve al marcar el radio, no cuando la lista ya se reordenó: se espera el orden
+  // inverso antes de tomar la referencia, para no comparar contra una lista a medio actualizar.
+  const titles = [...newestFirst].reverse();
   expect(titles.length).toBeGreaterThan(1);
+  await expect(page.locator('.blog-card__title')).toHaveText(titles);
 
   for (const back of ['historial', 'enlace'] as const) {
     await page.locator('.blog-card__link').first().click();

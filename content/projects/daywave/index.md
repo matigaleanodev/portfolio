@@ -17,7 +17,7 @@ stack:
   - AWS CDK
 links:
   - label: Ver Daywave
-    url: https://daywave.matiasgaleano.dev
+    url: https://daywave.club
     icon: play
     primary: true
   - label: Repositorio del sitio

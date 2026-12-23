@@ -15,7 +15,7 @@ ogImage: https://media.matiasgaleano.dev/blog/disenar-primero-programar-despues-
 draft: false
 ---
 
-Matinotas es un cuaderno que publico en [notas.matiasgaleano.dev](https://notas.matiasgaleano.dev). Ahí escribo sobre lo que hago fuera del trabajo, con dibujos, papelitos y capturas anotadas al margen. No es un blog técnico; para eso está este.
+Matinotas es un cuaderno que publico en [matinotas.com](https://matinotas.com). Ahí escribo sobre lo que hago fuera del trabajo, con dibujos, papelitos y capturas anotadas al margen. No es un blog técnico; para eso está este.
 
 Desde el principio lo pensé como un proyecto vistoso, con identidad propia y una forma de leer distinta a la de un blog. Esa intención llega hasta el README del repositorio, que está escrito en un tono informal a propósito, bastante lejos de cómo documento mis otros proyectos.
 
@@ -37,7 +37,7 @@ La primera tanda fueron tres propuestas: un cuaderno, un tablero y una revista. 
 
 [![Las tres propuestas descartadas de la portada de Matinotas en escala de grises: cuaderno, tablero y revista. Las tres repiten la misma estructura, con el nombre arriba, una nota de Foodly Notes con su imagen y otra nota al costado.](./propuestas-descartadas.webp)](./propuestas-descartadas.webp)
 
-Después vinieron pruebas con recortes de papel, capturas reales y gestos escritos a mano al margen de las imágenes. Llegué a dos refinamientos y me quedé con la composición de uno y el subrayado bicolor del otro; ese recorrido lo conté con más detalle en [Diseñar también es descartar](https://notas.matiasgaleano.dev/notas/disenar-tambien-es-descartar). La identidad terminó con pocas piezas: papel crema, tinta casi negra, un bordó, un amarillo de marcador, una serif para los títulos, otra para leer y una letra manuscrita para las anotaciones.
+Después vinieron pruebas con recortes de papel, capturas reales y gestos escritos a mano al margen de las imágenes. Llegué a dos refinamientos y me quedé con la composición de uno y el subrayado bicolor del otro; ese recorrido lo conté con más detalle en [Diseñar también es descartar](https://matinotas.com/notas/disenar-tambien-es-descartar). La identidad terminó con pocas piezas: papel crema, tinta casi negra, un bordó, un amarillo de marcador, una serif para los títulos, otra para leer y una letra manuscrita para las anotaciones.
 
 Recién con esa identidad definida empecé a pensar en serio en la implementación. En mis proyectos habituales el orden es casi siempre el inverso.
 
@@ -106,4 +106,4 @@ Normalmente encaro los problemas de forma lógica, estructurada y práctica. En 
 
 De mi forma habitual de trabajar conservé la organización del código: las páginas leen las notas a través de un único punto de acceso y de funciones puras, sin capas que el sitio no necesite, y la validación vive en el build. La diferencia es que esta vez no era el centro del proyecto.
 
-Angular sigue siendo la herramienta que uso a diario, en el trabajo y en casi todos mis proyectos personales. Lo que me llevo de trabajar con Astro y con el diseño al frente es un criterio más amplio para encarar un proyecto cuando lo que más importa es cómo se ve y cómo se lee. Si querés ver cómo quedó este cuaderno, está en [notas.matiasgaleano.dev](https://notas.matiasgaleano.dev).
+Angular sigue siendo la herramienta que uso a diario, en el trabajo y en casi todos mis proyectos personales. Lo que me llevo de trabajar con Astro y con el diseño al frente es un criterio más amplio para encarar un proyecto cuando lo que más importa es cómo se ve y cómo se lee. Si querés ver cómo quedó este cuaderno, está en [matinotas.com](https://matinotas.com).

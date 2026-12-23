@@ -79,7 +79,7 @@ test('Modo Playa comparte la grilla de proyectos y abre su ficha', async ({ page
   await page.goto('/');
   const projects = page.locator('#projects');
   await expect(projects.getByRole('heading', { name: 'Proyectos', exact: true })).toBeVisible();
-  const card = projects.locator('.project-card').filter({ hasText: 'Modo Playa' });
+  const card = projects.locator('.bento-card').filter({ hasText: 'Modo Playa' });
   await expect(card).toHaveCount(1);
   await expect(card.getByRole('link')).toHaveCount(1);
   await expect(card.getByText('Decisión principal')).toHaveCount(0);
@@ -138,10 +138,36 @@ for (const [width, height] of [
 }
 
 for (const width of [390, 1440]) {
+  test(`«Saltar al contenido» solo se ve al recibir el foco a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const skip = page.locator('.skip-link');
+    await expect(skip).toBeAttached();
+    const visibleArea = () =>
+      skip.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0));
+        const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+        return w * h;
+      });
+    // En reposo queda por completo fuera del viewport, también tras recorrer la página.
+    expect(await visibleArea()).toBe(0);
+    await page.mouse.wheel(0, 1200);
+    await page.waitForTimeout(150);
+    expect(await visibleArea()).toBe(0);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    expect(await visibleArea()).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    await expect(skip).not.toBeFocused();
+    expect(await visibleArea()).toBe(0);
+  });
+
   test(`la home se recorre con teclado y foco visible a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    await page.locator('.project-card').first().waitFor();
+    await page.locator('.bento-card').first().waitFor();
     const total = await page.evaluate(
       () =>
         [

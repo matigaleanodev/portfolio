@@ -1,5 +1,34 @@
 [
   {
+    "slug": "disenar-primero-programar-despues-mi-experiencia-con-astro",
+    "title": "Diseñar primero, programar después: mi experiencia con Astro",
+    "excerpt": "Cómo fue mi primer proyecto con Astro, fuera de mi stack habitual y con el diseño guiando el desarrollo: de las portadas descartadas a la forma de escribir cada nota.",
+    "date": "2026-12-15",
+    "tags": [
+      "frontend",
+      "astro",
+      "ux",
+      "ui",
+      "architecture"
+    ],
+    "coverImage": "/blog-media/disenar-primero-programar-despues-mi-experiencia-con-astro/portada.304d7b816f6c.webp",
+    "readingTimeMinutes": 9
+  },
+  {
+    "slug": "estado-historial-procesos-postgresql",
+    "title": "Cómo modelo el estado y el historial de un proceso asíncrono en PostgreSQL",
+    "excerpt": "Tipo de proceso, ejecución, estado actual e historial cumplen responsabilidades distintas. Un modelo en PostgreSQL para seguir trabajo asíncrono, controlar transiciones y conservar evidencia de sus intentos.",
+    "date": "2026-12-02",
+    "tags": [
+      "postgresql",
+      "backend",
+      "architecture",
+      "async"
+    ],
+    "coverImage": "/assets/blog/estado-historial-procesos-postgresql/cover.webp",
+    "readingTimeMinutes": 8
+  },
+  {
     "slug": "procesamiento-asincrono-sqs-lambda",
     "title": "Procesamiento asíncrono con SQS y Lambda: orden, reintentos y fallos",
     "excerpt": "Aceptar un pedido no significa completarlo. Un recorrido técnico por SQS, FIFO y Lambda: identidad del proceso, idempotencia, fallos parciales, DLQ y consulta de estado desde el cliente.",

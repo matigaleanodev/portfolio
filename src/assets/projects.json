@@ -20,7 +20,7 @@
     "links": [
       {
         "label": "Ver Daywave",
-        "url": "https://daywave.matiasgaleano.dev",
+        "url": "https://daywave.club",
         "icon": "play",
         "primary": true
       },
@@ -73,7 +73,7 @@
       },
       {
         "label": "Modo Playa Platform",
-        "url": "https://github.com/matigaleanodev/modo-playa-platform",
+        "url": "https://github.com/matigaleanodev/modo-playa-overview",
         "icon": "bookopen",
         "primary": false
       },
@@ -154,7 +154,7 @@
       },
       {
         "label": "Foodly Notes Platform",
-        "url": "https://github.com/matigaleanodev/foodly-notes-platform",
+        "url": "https://github.com/matigaleanodev/foodly-notes-overview",
         "icon": "bookopen",
         "primary": false
       },
@@ -180,7 +180,7 @@
     "excerpt": "Mi cuaderno personal: ideas, proyectos y cosas que vale la pena mirar de cerca, escritas para leer sin saber programar y con letra a mano, flechas y márgenes garabateados.",
     "productType": "Cuaderno personal",
     "primarySignal": "Notas con dibujos y anotaciones",
-    "proof": "El sitio está publicado en notas.matiasgaleano.dev con portada, listado de notas, lectura adaptada a teléfono, tablet y escritorio, feed RSS y vistas previas al compartir. Las animaciones se apagan si el sistema pide menos movimiento.",
+    "proof": "El sitio está publicado en matinotas.com con portada, listado de notas, lectura adaptada a teléfono, tablet y escritorio, feed RSS y vistas previas al compartir. Las animaciones se apagan si el sistema pide menos movimiento.",
     "role": "Diseñé el sitio y su sistema de recursos gráficos, y lo desarrollé de punta a punta.",
     "architecture": "Astro genera un sitio estático con TypeScript estricto, Tailwind CSS y GSAP. Cada nota es Markdown con recursos gráficos de un conjunto cerrado y se publica como Worker de Cloudflare de solo recursos estáticos. Vitest y Playwright validan el resultado.",
     "date": "2026-12-10",
@@ -195,7 +195,7 @@
     "links": [
       {
         "label": "Leer Matinotas",
-        "url": "https://notas.matiasgaleano.dev",
+        "url": "https://matinotas.com",
         "icon": "bookopen",
         "primary": true
       },
@@ -208,6 +208,42 @@
     ],
     "featured": false,
     "order": 5
+  },
+  {
+    "slug": "arturia",
+    "title": "Arturia",
+    "excerpt": "Un asistente personal de código abierto y autoalojado: iniciás sesión, elegís el ámbito Personal o Laboral y conversás con respuestas que llegan mientras se escriben.",
+    "productType": "Asistente personal autoalojado",
+    "primarySignal": "Chat con ámbitos y respuestas en streaming",
+    "proof": "El cliente web guarda un historial por ámbito, muestra las respuestas a medida que llegan, las retoma si se corta la conexión y permite detenerlas. Tiene temas claro y oscuro y un modo de prueba con datos sintéticos que funciona sin backend.",
+    "role": "Diseñé y desarrollé el cliente web y la API serverless, con la autenticación, el contrato entre ambos y la infraestructura en AWS.",
+    "architecture": "El cliente Angular solo habla con la API y con la interfaz alojada de Amazon Cognito, con código de autorización y PKCE. La API usa Lambda, API Gateway, DynamoDB y SQS FIFO, y entrega las respuestas por Server-Sent Events. AWS CDK define el hosting, la API y el pool de usuarios.",
+    "date": "2026-11-25",
+    "coverImage": "/assets/arturia.webp",
+    "stack": [
+      "Angular",
+      "TypeScript",
+      "Tailwind CSS",
+      "AWS CDK",
+      "AWS Lambda",
+      "Amazon Cognito"
+    ],
+    "links": [
+      {
+        "label": "Repositorio del cliente",
+        "url": "https://github.com/matigaleanodev/arturia",
+        "icon": "code",
+        "primary": true
+      },
+      {
+        "label": "Repositorio de la API",
+        "url": "https://github.com/matigaleanodev/arturia-api",
+        "icon": "code",
+        "primary": false
+      }
+    ],
+    "featured": false,
+    "order": 6
   },
   {
     "slug": "portfolio",
@@ -242,7 +278,7 @@
       },
       {
         "label": "Portfolio Platform",
-        "url": "https://github.com/matigaleanodev/portfolio-platform",
+        "url": "https://github.com/matigaleanodev/portfolio-overview",
         "icon": "bookopen",
         "primary": false
       },
@@ -260,6 +296,6 @@
       }
     ],
     "featured": false,
-    "order": 6
+    "order": 7
   }
 ]

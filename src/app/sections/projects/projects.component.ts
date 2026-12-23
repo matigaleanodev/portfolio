@@ -1,12 +1,13 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { ProjectCardComponent } from './project-card/project-card.component';
+import { BentoCardComponent } from './bento/bento-card.component';
+import { bentoProjects } from './bento/bento-projects';
 import { ProjectContentService } from '../../services/project-content.service';
 import { Project } from '../../models/project.model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-projects',
-  imports: [ProjectCardComponent],
+  imports: [BentoCardComponent],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.css',
 })
@@ -33,5 +34,5 @@ export class ProjectsComponent {
       });
   }
 
-  readonly sortedProjects = computed(() => [...this.projects()].sort((a, b) => a.order - b.order));
+  readonly bentoItems = computed(() => bentoProjects(this.projects()));
 }
