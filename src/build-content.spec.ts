@@ -165,6 +165,7 @@ describe('build-content pipeline', () => {
       'nora',
       'foodly-notes',
       'matinotas',
+      'arturia',
       'portfolio',
     ]);
     expect(knowledge.projects.map((project) => project.links.find((link) => link.primary)?.url))
@@ -174,10 +175,11 @@ describe('build-content pipeline', () => {
         'https://github.com/matigaleanodev/nora-app',
         'https://play.google.com/store/apps/details?id=io.matiasgaleano.foodlynotes',
         'https://matinotas.com/',
+        'https://github.com/matigaleanodev/arturia',
         'https://matiasgaleano.dev/blog',
       ]);
     expect(knowledge.projects[1].highlights).toContain('Proyecto destacado del portfolio.');
-    expect(knowledge.projects[5].searchText).toContain('SSM Parameter Store');
+    expect(knowledge.projects[6].searchText).toContain('SSM Parameter Store');
     expect(knowledge.projects[2].links).toContainEqual(expect.objectContaining({
       url: 'https://matiasgaleano.dev/blog/mis-expectativas-con-angular-native',
     }));

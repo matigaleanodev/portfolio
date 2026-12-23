@@ -153,7 +153,15 @@ import { Component } from '@angular/core';
         --w: min(88cqw, 22rem);
       }
       .sheet {
-        right: 16%;
+        right: 4%;
+        padding-bottom: 2.75rem;
+      }
+      .sticky {
+        right: 0;
+        bottom: -2%;
+        width: 5rem;
+        height: 4.25rem;
+        font-size: 1.125rem;
       }
       .tag {
         display: none;

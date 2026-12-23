@@ -89,7 +89,7 @@
     grid-column: 5 / -1;
     grid-row: 4 / 5;
   }
-  /* Lugar reservado para Arturia: banda de ancho completo bajo el resto, hasta definir su composición. */
+  /* Arturia: banda de ancho completo bajo el resto. */
   .bento__item[data-slug='arturia'] {
     grid-column: 1 / -1;
     grid-row: 5 / 6;

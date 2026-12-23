@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Project } from '../../../models/project.model';
+import { ArturiaArtComponent } from './arts/arturia-art.component';
 import { DaywaveArtComponent } from './arts/daywave-art.component';
 import { FoodlyNotesArtComponent } from './arts/foodly-notes-art.component';
 import { MatinotasArtComponent } from './arts/matinotas-art.component';
@@ -21,6 +22,7 @@ import { NoraArtComponent } from './arts/nora-art.component';
     NoraArtComponent,
     FoodlyNotesArtComponent,
     MatinotasArtComponent,
+    ArturiaArtComponent,
   ],
   templateUrl: './bento-card.component.html',
   styleUrl: './bento-card.component.css',

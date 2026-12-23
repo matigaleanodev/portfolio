@@ -316,6 +316,40 @@
   line-height: 1;
 }
 
+/* Arturia (identidad provisoria): temas Saber y Saber Alter de su cliente web; el dorado es detalle. */
+.bento-card[data-project='arturia'] {
+  --bn-bg: #f6f7fb;
+  --bn-panel: #ffffff;
+  --bn-ink: #202b40;
+  --bn-muted: #4d5b73;
+  --bn-line: #cdd6e4;
+  --bn-gold: #c5a45d;
+  --bn-action-bg: #24458c;
+  --bn-action-ink: #ffffff;
+  --bn-action-hover-bg: #1d3977;
+  --bn-action-hover-ink: #ffffff;
+  --bn-title-font: Georgia, 'Times New Roman', serif;
+  --bn-title-weight: 500;
+  --bn-title-tracking: -0.02em;
+  --bn-art-h: 17rem;
+}
+@media (prefers-color-scheme: dark) {
+  .bento-card[data-project='arturia'] {
+    --bn-bg: #101015;
+    --bn-panel: #191920;
+    --bn-ink: #e8e6ed;
+    --bn-muted: #b9b5c5;
+    --bn-line: #393643;
+    --bn-gold: #d7b76a;
+    --bn-action-bg: #9f2946;
+    --bn-action-hover-bg: #ad3151;
+  }
+}
+.bento-card[data-project='arturia'] .bento-card__title {
+  font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+  line-height: 1;
+}
+
 /* Trazo rosa corto que abre los títulos en la app de Foodly Notes. */
 .bento-card[data-project='foodly-notes'] .bento-card__type::before {
   content: '';
@@ -336,7 +370,8 @@
     --bn-body-w: 52%;
   }
   .bento-card[data-project='foodly-notes'],
-  .bento-card[data-project='matinotas'] {
+  .bento-card[data-project='matinotas'],
+  .bento-card[data-project='arturia'] {
     --bn-body-w: 48%;
   }
 }

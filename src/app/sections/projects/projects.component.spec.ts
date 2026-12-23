@@ -71,9 +71,9 @@ describe('ProjectsComponent', () => {
     expect(fixture.componentInstance.bentoItems()).toEqual([]);
   });
 
-  it('bentoItems deja afuera lo que no está en el Bento, como Arturia hasta que tenga identidad', () => {
+  it('bentoItems deja afuera lo que no está en el Bento, como Portfolio', () => {
     getProjectsMock.mockReturnValueOnce(
-      of([createProject({ slug: 'arturia' }), createProject({ slug: 'foodly-notes' })]),
+      of([createProject({ slug: 'portfolio' }), createProject({ slug: 'foodly-notes' })]),
     );
 
     fixture = TestBed.createComponent(ProjectsComponent);
