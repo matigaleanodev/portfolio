@@ -1,6 +1,6 @@
 ---
 name: Índigo de taller
-revision: 5
+revision: 6
 description: Visual system of matiasgaleano.dev, light and dark.
 colors:
   light-canvas: '#F3F4F7'
@@ -248,7 +248,7 @@ components:
 
 [Español](DESIGN.es.md)
 
-Revision 5. This repository is the source of the visual decisions of the ecosystem; other repositories adapt a numbered revision and do not redefine it. Any change to a token or a mandatory rule increases the revision. The token front matter lives in this file.
+Revision 6. This repository is the source of the visual decisions of the ecosystem; other repositories adapt a numbered revision and do not redefine it. Any change to a token or a mandatory rule increases the revision. The token front matter lives in this file.
 
 **MUST** rules are acceptance criteria. **SHOULD** rules are recommendations that may be deviated from with a recorded reason. Values marked _derived_ complete the base palette and identity; see Value origin.
 
@@ -681,11 +681,22 @@ The page opens with the professional introduction, followed by “Proyectos” a
 - Two matching 1px gradient rules frame the hero. The upper rule starts at the left edge of the content container and fades right. The lower rule starts at the right edge and fades left. They are up to 480px long and shorten together on narrow screens. “Ver proyectos” is filled and “Contactarme” is outlined.
 - MUST show this text on the home page, naming Banco Comafi first and Boreal IT as the contractual channel: «Actualmente trabajo en Banco Comafi, a través de Boreal IT, desarrollando soluciones para Fondos Comunes de Inversión.»
 - The introduction is its own section. The 1200px container aligns with the header, blog and footer and has 24px inline padding.
-- All published projects, including Modo Playa, share one grid with one column below 768px, two from 768px and three from 960px.
-- Each card displays the image, category, name, excerpt, up to three technologies in content order and a “Ver proyecto” link.
+- The home projects section is an asymmetric Bento Grid (see “Product identity in the Bento”). Each card displays its product composition, category, name, excerpt and a “Ver proyecto” link; technologies appear only on the detail page.
 - Each prerendered project detail opens with a full-width hero on the same contrasting band as Home. Desktop places the introduction and main actions on the left and the original project logo with subtle guides on the right. On narrow screens the logo sits between the title and the description and actions.
 - The technical decision follows the hero as a heading separated by a divider. Usage and contribution form equal columns on desktop and stack on mobile. The architecture section uses a bordered surface, the same technology chips as the project cards, and the remaining links. Every editorial link appears once, with the primary link and the first additional repository in the hero when available.
 - “Enviar mensaje” sits below the contact form, with centered text and symmetric horizontal padding. The label sets the width and the visible loading indicator uses the padding without changing button dimensions.
+
+### Product identity in the Bento
+
+The home projects section is an asymmetric Bento Grid of individually composed cards. It is only for projects; it does not host statistics, technology or availability tiles.
+
+- Each card is a small visual representation of its real product, built from the product's own palette, typography and real captures or graphics. Interfaces are never invented: a capture or generated output is labelled “Captura de la app” or “PDF generado por la app”, and an illustration made with the product's graphic language says so in its caption (“Ilustración de …”). Images declare width and height.
+- Priority order sets the composition: Daywave, Modo Playa, Nora, Foodly Notes, Matinotas. A sixth slot (Arturia) is reserved in the grid and the registry (`bento-projects.ts`) and stays empty until its visual identity session closes. Projects outside the registry (Portfolio) keep their detail page, sitemap entry and links but do not appear on the home.
+- Justified exception to the no-raw-hex rule: each product's palette lives as scoped custom properties (`--bn-*`) inside `.bento-card[data-project]`, never in the shared shell. Only Daywave follows `prefers-color-scheme`; the other products keep their identity in both themes. Text and controls keep at least 4.5:1 and 3:1 respectively inside each palette.
+- Product fonts are loaded only for the Bento (Newsreader, Quicksand, Caveat, Instrument Serif, all OFL, Latin subset, `font-display: swap`) under their own family names so they do not leak into the rest of the site.
+- Home cards show no technology chips; the technologies stay on the project detail page.
+- Grid: one column below 640px, six columns from 640px and twelve from 960px. Source order is the priority order, so reading and keyboard order are semantic.
+- Interaction follows Cards and tags: one stretched “Ver proyecto {name}” link, border to `accent` on hover, ring around the card on focus, no lift or scale. Each art may add one subtle hover or focus response specific to the product (vinyl rotation, highlighter, zoom). `prefers-reduced-motion` disables it.
 
 ### Pages: blog list
 

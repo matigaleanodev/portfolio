@@ -1,0 +1,342 @@
+/*
+ * Contenedor común del Bento. Criterios compartidos: radio de card, padding de 24px, jerarquía
+ * (tipo, título, extracto, acción), enlace estirado sobre toda la card, anillo de foco exterior
+ * y hover del borde. Cada producto define su identidad en un único bloque `data-project`; esos
+ * valores salen del repositorio de cada producto (ver DESIGN.md, "Identidad de producto en el Bento").
+ */
+
+@font-face {
+  font-family: 'Newsreader Bento';
+  src: url('/assets/fonts/bento/newsreader-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Quicksand Bento';
+  src: url('/assets/fonts/bento/quicksand-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caveat Bento';
+  src: url('/assets/fonts/bento/caveat-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif Bento';
+  src: url('/assets/fonts/bento/instrument-serif-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.bento-card {
+  --bn-on: 0;
+  --bn-art-h: 14rem;
+  --bn-body-w: 100%;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-card);
+  background: var(--bn-bg);
+  color: var(--bn-ink);
+  transition: border-color 160ms var(--ease-standard);
+}
+.bento-card:hover,
+.bento-card:has(a:focus-visible) {
+  --bn-on: 1;
+  border-color: var(--color-accent);
+}
+.bento-card:has(a:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-card:hover,
+  .bento-card:has(a:focus-visible) {
+    --bn-on: 0;
+  }
+}
+
+/* Arte: bloque propio en mobile; capa de fondo de toda la card desde 640px. */
+.bento-card__art {
+  position: relative;
+  flex: none;
+  height: var(--bn-art-h);
+  overflow: hidden;
+  container-type: size;
+}
+
+.bento-card__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: min(100%, var(--bn-body-w));
+  padding: var(--space-6);
+}
+.bento-card__body p,
+.bento-card__body h3 {
+  margin: 0;
+}
+.bento-card__type {
+  color: var(--bn-muted);
+  font: 400 0.8125rem/1.5 var(--font-mono);
+}
+.bento-card__title {
+  font-family: var(--bn-title-font, inherit);
+  font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.625rem);
+  font-weight: var(--bn-title-weight, 600);
+  line-height: 1.2;
+  letter-spacing: var(--bn-title-tracking, -0.02em);
+  overflow-wrap: anywhere;
+}
+.bento-card__excerpt {
+  color: var(--bn-muted);
+  font-family: var(--bn-body-font, inherit);
+}
+.bento-card__action {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  margin-top: var(--space-2);
+  padding: 0.5rem var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--bn-action-bg);
+  color: var(--bn-action-ink);
+  font-family: var(--bn-body-font, inherit);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    background-color 160ms var(--ease-standard),
+    color 160ms var(--ease-standard);
+}
+.bento-card__action:hover {
+  background: var(--bn-action-hover-bg);
+  color: var(--bn-action-hover-ink);
+  text-decoration: underline;
+}
+/* El anillo visible lo dibuja la card (:has). El contorno transparente del enlace sigue siendo visible en modo de colores forzados. */
+.bento-card__action:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+/* Un solo enlace por card, estirado sobre toda su superficie. */
+.bento-card__action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.bento-card__arrow {
+  transition: transform 160ms var(--ease-standard);
+  transform: translateX(calc(var(--bn-on) * 3px));
+}
+
+@media (min-width: 640px) {
+  .bento-card {
+    justify-content: flex-end;
+  }
+  .bento-card__art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: auto;
+  }
+  .bento-card__body {
+    flex: none;
+  }
+}
+
+/* ---- Identidades -------------------------------------------------------------------------- */
+
+/* Daywave: lino, marino y ámbar (DESIGN.md de Daywave, tema claro y oscuro). */
+.bento-card[data-project='daywave'] {
+  --bn-bg: #f3e8d5;
+  --bn-ink: #192a42;
+  --bn-muted: #4f5a68;
+  --bn-accent: #8a5200;
+  --bn-amber: #eca126;
+  --bn-record: #121418;
+  --bn-groove: #343a45;
+  --bn-label: #192a42;
+  --bn-sleeve: #192a42;
+  --bn-sleeve-ink: #f3e8d5;
+  --bn-edge: transparent;
+  --bn-inscription: #f3e8d5;
+  --bn-folio: #eca126;
+  --bn-action-bg: #192a42;
+  --bn-action-ink: #f3e8d5;
+  --bn-action-hover-bg: #eca126;
+  --bn-action-hover-ink: #192a42;
+  --bn-title-font: 'Newsreader Bento', Georgia, serif;
+  --bn-title-weight: 500;
+  --bn-title-tracking: -0.03em;
+  --bn-art-h: 17rem;
+}
+@media (prefers-color-scheme: dark) {
+  .bento-card[data-project='daywave'] {
+    --bn-bg: #192a42;
+    --bn-ink: #f3e8d5;
+    --bn-muted: #b9b6ae;
+    --bn-accent: #eca126;
+    --bn-record: #0c1522;
+    --bn-groove: #2b3d58;
+    --bn-sleeve: #f3e8d5;
+    --bn-sleeve-ink: #192a42;
+    --bn-edge: rgb(243 232 213 / 0.32);
+    --bn-folio: #8a5200;
+    --bn-action-bg: #f3e8d5;
+    --bn-action-ink: #192a42;
+    --bn-action-hover-bg: #eca126;
+    --bn-action-hover-ink: #192a42;
+  }
+}
+.bento-card[data-project='daywave'] .bento-card__title {
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  line-height: 1;
+}
+
+/* Modo Playa: mar de la app (tema oscuro oficial) sobre arena de la barra de pestañas. */
+.bento-card[data-project='modo-playa'] {
+  --bn-bg: #e8dfcc;
+  --bn-ink: #173040;
+  --bn-muted: #3d4d59;
+  --bn-sea: #111922;
+  --bn-sea-mid: #406b90;
+  --bn-sea-light: #8fcfe8;
+  --bn-foam: #f4f8fb;
+  --bn-action-bg: #173040;
+  --bn-action-ink: #f4f8fb;
+  --bn-action-hover-bg: #24323d;
+  --bn-action-hover-ink: #ffffff;
+  --bn-title-font: 'Quicksand Bento', var(--font-sans);
+  --bn-title-weight: 700;
+  --bn-body-font: 'Quicksand Bento', var(--font-sans);
+  --bn-art-h: 16rem;
+}
+
+/* Nora: petróleo y papel claro de su identidad P1. */
+.bento-card[data-project='nora'] {
+  --bn-bg: #f7f8fa;
+  --bn-ink: #202938;
+  --bn-muted: #526071;
+  --bn-brand: #17645b;
+  --bn-soft: #e7f2ef;
+  --bn-line: #d4dae0;
+  --bn-surface: #ffffff;
+  --bn-action-bg: #17645b;
+  --bn-action-ink: #ffffff;
+  --bn-action-hover-bg: #0f4d46;
+  --bn-action-hover-ink: #ffffff;
+  --bn-art-h: 17rem;
+}
+@media (min-width: 640px) {
+  .bento-card[data-project='nora'] {
+    --bn-reserve: 21rem;
+    justify-content: flex-start;
+  }
+  .bento-card[data-project='nora'] .bento-card__body {
+    min-height: 21rem;
+  }
+  .bento-card[data-project='modo-playa'] {
+    --bn-sand-h: 20rem;
+  }
+  .bento-card[data-project='modo-playa'] .bento-card__body {
+    min-height: 20rem;
+    background: var(--bn-bg);
+  }
+}
+
+/* Foodly Notes: paleta MOCA, arena, oliva y rosa sandía. */
+.bento-card[data-project='foodly-notes'] {
+  --bn-bg: #e8dcc8;
+  --bn-ink: #1f2618;
+  --bn-muted: #4a4639;
+  --bn-surface: #fff8e9;
+  --bn-olive: #5e6b4e;
+  --bn-action: #46523a;
+  --bn-pink: #f2577c;
+  --bn-pink-text: #ad2249;
+  --bn-paper: #f6e6c8;
+  --bn-paper-ink: #1f3a5f;
+  --bn-paper-line: #b3c4bb;
+  --bn-action-bg: #46523a;
+  --bn-action-ink: #fff8e9;
+  --bn-action-hover-bg: #39432f;
+  --bn-action-hover-ink: #fff8e9;
+  --bn-title-font: 'Caveat Bento', cursive;
+  --bn-title-weight: 700;
+  --bn-title-tracking: 0;
+  --bn-body-font: 'Quicksand Bento', var(--font-sans);
+  --bn-art-h: 15rem;
+}
+.bento-card[data-project='foodly-notes'] .bento-card__title {
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  line-height: 1.05;
+}
+
+/* Matinotas: papel, tinta, vino y subrayador (tema único, sin modo oscuro). */
+.bento-card[data-project='matinotas'] {
+  --bn-bg: #f4f0e6;
+  --bn-ink: #25211e;
+  --bn-muted: #5a4f47;
+  --bn-paper-light: #fbf8f1;
+  --bn-rule: #b9ab9c;
+  --bn-wine: #77243b;
+  --bn-highlight: #eac95d;
+  --bn-sticky: #e5babc;
+  --bn-sage: #d9dec5;
+  --bn-action-bg: #77243b;
+  --bn-action-ink: #fbf8f1;
+  --bn-action-hover-bg: #5c1a2d;
+  --bn-action-hover-ink: #fbf8f1;
+  --bn-title-font: 'Instrument Serif Bento', Georgia, serif;
+  --bn-title-weight: 400;
+  --bn-title-tracking: -0.01em;
+  --bn-art-h: 16rem;
+}
+.bento-card[data-project='matinotas'] .bento-card__title {
+  font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+  line-height: 1;
+}
+
+/* Trazo rosa corto que abre los títulos en la app de Foodly Notes. */
+.bento-card[data-project='foodly-notes'] .bento-card__type::before {
+  content: '';
+  display: block;
+  width: 2rem;
+  height: 3px;
+  margin-bottom: var(--space-3);
+  border-radius: 2px;
+  background: var(--bn-pink);
+  transform-origin: left;
+  transform: scaleX(calc(1 + var(--bn-on) * 0.9));
+  transition: transform 0.4s var(--ease-standard);
+}
+
+/* Cuerpo de texto de cada card: ancho de la columna de texto desde 640px. */
+@media (min-width: 640px) {
+  .bento-card[data-project='daywave'] {
+    --bn-body-w: 52%;
+  }
+  .bento-card[data-project='foodly-notes'],
+  .bento-card[data-project='matinotas'] {
+    --bn-body-w: 48%;
+  }
+}

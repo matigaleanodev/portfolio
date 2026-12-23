@@ -2,7 +2,7 @@
 
 [English](DESIGN.md)
 
-Revisión 5. Este repositorio es la fuente de las decisiones visuales del ecosistema; los demás repositorios adaptan una revisión numerada y no la redefinen. Todo cambio de token o de regla obligatoria incrementa la revisión. Los tokens en formato legible por herramientas están en el encabezado de [DESIGN.md](DESIGN.md).
+Revisión 6. Este repositorio es la fuente de las decisiones visuales del ecosistema; los demás repositorios adaptan una revisión numerada y no la redefinen. Todo cambio de token o de regla obligatoria incrementa la revisión. Los tokens en formato legible por herramientas están en el encabezado de [DESIGN.md](DESIGN.md).
 
 Las reglas **DEBE** son criterios de aceptación. Las reglas **CONVIENE** son recomendaciones que admiten desvíos con motivo registrado. Los valores _derivados_ completan la paleta base y la identidad; ver Origen de los valores.
 
@@ -435,11 +435,22 @@ El orden es presentación profesional, Proyectos y contacto.
 - Dos líneas degradadas de 1px enmarcan el hero. La superior parte del borde izquierdo del contenedor y se desvanece hacia la derecha. La inferior parte del borde derecho y se desvanece hacia la izquierda. Miden hasta 480px y se acortan por igual en pantallas angostas. «Ver proyectos» va relleno y «Contactarme» tiene borde.
 - DEBE mostrar en la portada este texto, con Banco Comafi primero y Boreal IT como vínculo contractual: «Actualmente trabajo en Banco Comafi, a través de Boreal IT, desarrollando soluciones para Fondos Comunes de Inversión.»
 - La presentación ocupa su propia sección. El contenedor de 1200px comparte el eje del encabezado, blog y pie, con 24px de margen interior a cada lado.
-- Todos los casos publicados, incluido Modo Playa, comparten una grilla de una columna bajo 768px, dos desde 768px y tres desde 960px.
-- Cada tarjeta muestra la imagen, la categoría, el nombre, el resumen, hasta tres tecnologías en el orden del contenido y un enlace «Ver proyecto».
+- La sección de proyectos de la portada es un Bento Grid asimétrico (ver «Identidad de producto en el Bento»). Cada tarjeta muestra su composición de producto, categoría, nombre, resumen y un enlace «Ver proyecto»; las tecnologías aparecen solo en la ficha.
 - Cada ficha prerenderizada abre con un hero de ancho completo sobre la misma banda de contraste que Inicio. En escritorio, la presentación y las acciones principales quedan a la izquierda y el logo original con guías sutiles a la derecha. En pantallas angostas, el logo va entre el título y la descripción con sus acciones.
 - Después del hero, la decisión técnica se presenta como título separado por un divisor. Uso y aporte forman columnas iguales en escritorio y se apilan en móvil. Arquitectura usa una superficie con borde, los mismos chips de las tarjetas y los enlaces restantes. Cada enlace editorial aparece una vez. El principal y el primer repositorio adicional van en el hero cuando existen.
 - «Enviar mensaje» queda debajo del formulario, con texto centrado y relleno lateral simétrico. El rótulo fija el ancho y el indicador visible de carga usa el relleno sin cambiar las dimensiones del botón.
+
+### Identidad de producto en el Bento
+
+La sección de proyectos de la portada es un Bento Grid asimétrico de tarjetas compuestas una por una. Es solo para proyectos; no aloja estadísticas, tecnologías ni disponibilidad.
+
+- Cada tarjeta es una pequeña representación visual de su producto real, hecha con su paleta, su tipografía y capturas o gráficos reales. Nunca se inventan interfaces: una captura o una salida generada se rotula «Captura de la app» o «PDF generado por la app», y una ilustración hecha con el lenguaje gráfico del producto lo dice en su leyenda («Ilustración de …»). Las imágenes declaran ancho y alto.
+- El orden de prioridad define la composición: Daywave, Modo Playa, Nora, Foodly Notes, Matinotas. Un sexto lugar (Arturia) está reservado en la grilla y en el registro (`bento-projects.ts`) y queda vacío hasta que cierre su sesión de identidad visual. Los proyectos fuera del registro (Portfolio) conservan su ficha, su entrada en el sitemap y sus enlaces, pero no aparecen en la portada.
+- Excepción justificada a la regla sin hex crudos: la paleta de cada producto vive como propiedades personalizadas acotadas (`--bn-*`) dentro de `.bento-card[data-project]`, nunca en la cáscara compartida. Solo Daywave sigue `prefers-color-scheme`; los demás productos conservan su identidad en ambos temas. Texto y controles mantienen al menos 4,5:1 y 3:1 dentro de cada paleta.
+- Las tipografías de producto se cargan solo para el Bento (Newsreader, Quicksand, Caveat e Instrument Serif, todas OFL, subconjunto latino, `font-display: swap`) con nombres de familia propios para que no se filtren al resto del sitio.
+- Las tarjetas de la portada no muestran etiquetas de tecnología; las tecnologías quedan en la ficha del proyecto.
+- Grilla: una columna bajo 640px, seis columnas desde 640px y doce desde 960px. El orden del código es el orden de prioridad, así que la lectura y el teclado son semánticos.
+- La interacción sigue Tarjetas y etiquetas: un solo enlace estirado «Ver proyecto {nombre}», borde a `accent` en hover, anillo alrededor de la tarjeta en foco, sin elevación ni escala. Cada ilustración puede sumar una respuesta sutil y propia del producto (giro del vinilo, resaltador, zoom). `prefers-reduced-motion` la desactiva.
 
 ### Páginas: listado del blog
 

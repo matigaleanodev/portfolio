@@ -8,11 +8,11 @@ import { Project } from '../../models/project.model';
 import { ProjectContentService } from '../../services/project-content.service';
 
 @Component({
-  selector: 'app-project-card',
+  selector: 'app-bento-card',
   standalone: true,
   template: '',
 })
-class ProjectCardStubComponent {
+class BentoCardStubComponent {
   @Input({ required: true }) project!: Project;
 }
 
@@ -53,7 +53,7 @@ describe('ProjectsComponent', () => {
     })
       .overrideComponent(ProjectsComponent, {
         set: {
-          imports: [ProjectCardStubComponent],
+          imports: [BentoCardStubComponent],
         },
       })
       .compileComponents();
@@ -65,33 +65,28 @@ describe('ProjectsComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('sortedProjects debería devolver [] cuando no hay proyectos', () => {
+  it('bentoItems debería devolver [] cuando no hay proyectos', () => {
     fixture = TestBed.createComponent(ProjectsComponent);
 
-    expect(fixture.componentInstance.sortedProjects()).toEqual([]);
+    expect(fixture.componentInstance.bentoItems()).toEqual([]);
   });
 
-  it('sortedProjects debería ordenar por order', () => {
+  it('bentoItems deja afuera lo que no está en el Bento, como Arturia hasta que tenga identidad', () => {
     getProjectsMock.mockReturnValueOnce(
-      of([
-        createProject({ slug: 'b', title: 'B', order: 2 }),
-        createProject({ slug: 'a', title: 'A', order: 1 }),
-      ]),
+      of([createProject({ slug: 'arturia' }), createProject({ slug: 'foodly-notes' })]),
     );
 
     fixture = TestBed.createComponent(ProjectsComponent);
 
-    const sorted = fixture.componentInstance.sortedProjects();
-
-    expect(sorted.map((project) => project.title)).toEqual(['A', 'B']);
+    expect(fixture.componentInstance.bentoItems().map((p) => p.slug)).toEqual(['foodly-notes']);
   });
-
-  it('debería renderizar un card por cada proyecto ordenado', () => {
+  it('renderiza solo los proyectos del Bento, en el orden del Bento', () => {
     getProjectsMock.mockReturnValueOnce(
       of([
-        createProject({ slug: 'b', title: 'B', order: 2 }),
-        createProject({ slug: 'a', title: 'A', order: 1 }),
-        createProject({ slug: 'c', title: 'C', order: 3 }),
+        createProject({ slug: 'matinotas', order: 1 }),
+        createProject({ slug: 'portfolio', order: 2 }),
+        createProject({ slug: 'daywave', order: 3 }),
+        createProject({ slug: 'nora', order: 4 }),
       ]),
     );
 
@@ -99,21 +94,13 @@ describe('ProjectsComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const cards = el.querySelectorAll('app-project-card');
+    const items = Array.from(el.querySelectorAll('li.bento__item'));
 
-    expect(cards.length).toBe(3);
-  });
-
-  it('incluye todos los proyectos en la misma lista', () => {
-    getProjectsMock.mockReturnValueOnce(
-      of([
-        createProject({ slug: 'a', order: 1, featured: true }),
-        createProject({ slug: 'b', order: 2 }),
-      ]),
-    );
-
-    fixture = TestBed.createComponent(ProjectsComponent);
-
-    expect(fixture.componentInstance.sortedProjects().map((p) => p.slug)).toEqual(['a', 'b']);
+    expect(items.map((item) => item.getAttribute('data-slug'))).toEqual([
+      'daywave',
+      'nora',
+      'matinotas',
+    ]);
+    expect(el.querySelectorAll('app-bento-card').length).toBe(3);
   });
 });

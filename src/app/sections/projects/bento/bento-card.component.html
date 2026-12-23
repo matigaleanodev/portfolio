@@ -1,0 +1,48 @@
+<article class="bento-card" [attr.data-project]="project().slug">
+  <div class="bento-card__art">
+    @switch (project().slug) {
+      @case ('daywave') {
+        <app-daywave-art />
+      }
+      @case ('modo-playa') {
+        <app-modo-playa-art />
+      }
+      @case ('nora') {
+        <app-nora-art />
+      }
+      @case ('foodly-notes') {
+        <app-foodly-notes-art />
+      }
+      @case ('matinotas') {
+        <app-matinotas-art />
+      }
+    }
+  </div>
+
+  <div class="bento-card__body">
+    <p class="bento-card__type">{{ project().productType }}</p>
+    <h3 class="bento-card__title">{{ project().title }}</h3>
+    <p class="bento-card__excerpt">{{ project().excerpt }}</p>
+    <a
+      [routerLink]="['/projects', project().slug]"
+      [attr.aria-label]="'Ver proyecto ' + project().title"
+      class="bento-card__action"
+    >
+      Ver proyecto
+      <svg
+        class="bento-card__arrow"
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </a>
+  </div>
+</article>

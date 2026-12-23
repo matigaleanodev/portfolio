@@ -79,7 +79,7 @@ test('Modo Playa comparte la grilla de proyectos y abre su ficha', async ({ page
   await page.goto('/');
   const projects = page.locator('#projects');
   await expect(projects.getByRole('heading', { name: 'Proyectos', exact: true })).toBeVisible();
-  const card = projects.locator('.project-card').filter({ hasText: 'Modo Playa' });
+  const card = projects.locator('.bento-card').filter({ hasText: 'Modo Playa' });
   await expect(card).toHaveCount(1);
   await expect(card.getByRole('link')).toHaveCount(1);
   await expect(card.getByText('Decisión principal')).toHaveCount(0);
@@ -141,7 +141,7 @@ for (const width of [390, 1440]) {
   test(`la home se recorre con teclado y foco visible a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    await page.locator('.project-card').first().waitFor();
+    await page.locator('.bento-card').first().waitFor();
     const total = await page.evaluate(
       () =>
         [
