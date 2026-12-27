@@ -7,9 +7,11 @@ import { finalize } from 'rxjs';
 import { AnalyticsService } from '../../services/analytics.service';
 import { CircleAlert, LucideAngularModule } from 'lucide-angular';
 
+import { RevealDirective } from '../../ui/reveal.directive';
+
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule, LucideAngularModule],
+  imports: [RevealDirective, ReactiveFormsModule, LucideAngularModule],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
 })

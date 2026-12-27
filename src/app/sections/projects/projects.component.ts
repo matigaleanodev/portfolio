@@ -5,9 +5,11 @@ import { ProjectContentService } from '../../services/project-content.service';
 import { Project } from '../../models/project.model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { RevealDirective } from '../../ui/reveal.directive';
+
 @Component({
   selector: 'app-projects',
-  imports: [BentoCardComponent],
+  imports: [RevealDirective, BentoCardComponent],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.css',
 })

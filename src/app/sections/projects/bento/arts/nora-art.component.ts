@@ -57,7 +57,11 @@ import { Component } from '@angular/core';
       background: var(--bn-surface);
       color: var(--bn-ink);
     }
+    /* El presupuesto se endereza y pasa a "Enviado". */
     .state--sent {
+      translate: 0 calc(var(--bn-on) * -6px);
+      transition: translate calc(var(--bn-dur) * 0.5) var(--bn-ease);
+      transition-delay: calc(var(--bn-on) * 550ms);
       background: var(--bn-soft);
       color: var(--bn-brand);
     }
@@ -73,7 +77,7 @@ import { Component } from '@angular/core';
       transform: translateX(-50%) rotate(calc(-2.2deg * (1 - var(--bn-on))))
         translateY(calc(var(--bn-on) * -8px));
       transform-origin: 50% 100%;
-      transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform var(--bn-dur) var(--bn-ease);
     }
     .sheet img {
       display: block;

@@ -95,3 +95,56 @@
     grid-row: 5 / 6;
   }
 }
+
+/*
+ * Jerarquía de movimiento del Bento (ver DESIGN.md, "Motion"): a más prioridad, más recorrido y
+ * más tiempo. `--bn-dur` y `--bn-ease` marcan el ritmo de la respuesta de cada arte.
+ */
+.bento__item[data-slug='daywave'] {
+  --bn-dur: 1600ms;
+  --bn-ease: cubic-bezier(0.45, 0, 0.15, 1);
+  --bn-in-dur: 900ms;
+  --bn-in-from: 0 2rem;
+}
+.bento__item[data-slug='modo-playa'] {
+  --bn-dur: 1400ms;
+  --bn-ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --bn-in-dur: 800ms;
+  --bn-in-from: -1.5rem 0.5rem;
+}
+.bento__item[data-slug='nora'] {
+  --bn-dur: 800ms;
+  --bn-ease: cubic-bezier(0.2, 0, 0, 1);
+  --bn-in-dur: 700ms;
+  --bn-in-from: 0 1.25rem;
+}
+.bento__item[data-slug='foodly-notes'] {
+  --bn-dur: 900ms;
+  --bn-ease: cubic-bezier(0.34, 1.15, 0.64, 1);
+  --bn-in-dur: 650ms;
+  --bn-in-from: 0 1rem;
+  --bn-in-turn: -0.8deg;
+}
+.bento__item[data-slug='matinotas'] {
+  --bn-dur: 700ms;
+  --bn-ease: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --bn-in-dur: 550ms;
+  --bn-in-from: 0 0.75rem;
+  --bn-in-turn: 0.8deg;
+}
+.bento__item[data-slug='arturia'] {
+  --bn-dur: 600ms;
+  --bn-ease: var(--motion-ease-out);
+  --bn-in-dur: 500ms;
+  --bn-in-from: 0 0.5rem;
+}
+.bento__item.reveal-in {
+  animation: bento-in var(--bn-in-dur, var(--motion-duration-slow)) var(--motion-ease-out) backwards;
+}
+@keyframes bento-in {
+  from {
+    opacity: 0;
+    translate: var(--bn-in-from, 0 var(--motion-distance-md));
+    rotate: var(--bn-in-turn, 0deg);
+  }
+}

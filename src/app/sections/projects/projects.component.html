@@ -1,6 +1,6 @@
 <section id="projects" tabindex="-1" class="projects-shell" aria-labelledby="projects-title">
   <div class="page-container projects-body">
-    <header class="projects-intro">
+    <header class="projects-intro" appReveal>
       <h2 id="projects-title" class="section-title">Proyectos</h2>
       <p>Una selección de proyectos donde combiné producto, backend, arquitectura y cloud.</p>
     </header>
@@ -12,7 +12,7 @@
     } @else {
       <ul class="bento" role="list" [attr.data-count]="bentoItems().length">
         @for (project of bentoItems(); track project.slug) {
-          <li class="bento__item" [attr.data-slug]="project.slug">
+          <li class="bento__item" [attr.data-slug]="project.slug" [appReveal]="$odd ? 80 : 0">
             <app-bento-card [project]="project" />
           </li>
         }

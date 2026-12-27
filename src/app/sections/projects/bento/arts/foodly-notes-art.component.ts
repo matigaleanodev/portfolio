@@ -50,9 +50,9 @@ import { Component } from '@angular/core';
       height: 100%;
       object-fit: cover;
       object-position: 32% 50%;
-      transform: scale(calc(1 + var(--bn-on) * 0.035));
+      transform: scale(calc(1 + var(--bn-on) * 0.05));
       transform-origin: 40% 50%;
-      transition: transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform calc(var(--bn-dur) * 1.2) var(--bn-ease);
     }
     .screens figcaption {
       position: absolute;
