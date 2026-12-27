@@ -19,9 +19,17 @@ import { ProjectContentService } from '../../services/project-content.service';
 import { SeoService } from '../../services/seo.service';
 import { NotFoundStateComponent } from '../../ui/not-found-state/not-found-state.component';
 
+import { RevealDirective } from '../../ui/reveal.directive';
+
 @Component({
   selector: 'app-project-detail-page',
-  imports: [LucideAngularModule, NgTemplateOutlet, ProjectLinkComponent, NotFoundStateComponent],
+  imports: [
+    RevealDirective,
+    LucideAngularModule,
+    NgTemplateOutlet,
+    ProjectLinkComponent,
+    NotFoundStateComponent,
+  ],
   templateUrl: './project-detail.page.html',
   styleUrls: ['./project-detail.page.css', '../../sections/projects/project-tech-chip.css'],
 })

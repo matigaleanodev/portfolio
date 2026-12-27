@@ -13,7 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { of } from 'rxjs';
 import { LucideAngularModule, CircleAlert, CircleCheck } from 'lucide-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BlogPostSummary } from '../../models/blog.model';
@@ -46,9 +47,11 @@ const SUBSCRIPTION_MESSAGES = {
   generic: 'No pudimos procesar la suscripción. Probá de nuevo en unos minutos.',
 } as const;
 
+import { RevealDirective } from '../../ui/reveal.directive';
+
 @Component({
   selector: 'app-blog-list-page',
-  imports: [RouterLink, DatePipe, ReactiveFormsModule, LucideAngularModule],
+  imports: [RevealDirective, RouterLink, DatePipe, ReactiveFormsModule, LucideAngularModule],
   templateUrl: './blog-list.page.html',
   styleUrl: './blog-list.page.css',
 })
@@ -60,12 +63,14 @@ export class BlogListPage {
   private readonly seo = inject(SeoService);
 
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly listState = inject(BlogListStateService);
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private readonly resultsStatus = viewChild<ElementRef<HTMLElement>>('resultsStatus');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly reorderAnimations = new WeakMap<HTMLElement, Animation>();
   private reorderScheduled = false;
+  private returningFromPost = false;
 
   protected readonly successIcon = CircleCheck;
   protected readonly errorIcon = CircleAlert;
@@ -134,7 +139,24 @@ export class BlogListPage {
       type: 'website',
     });
 
+    const from = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString() ?? '';
+    this.returningFromPost = from.startsWith('/blog/') && from !== '/blog/unsubscribe';
     this.loadPosts();
+  }
+
+  /** Al volver de un artículo, el listado reaparece donde se lo estaba leyendo. */
+  private restoreScroll(): void {
+    this.returningFromPost = false;
+    // Fase de escritura: con el listado en memoria queda aplicado antes de que la transición capture.
+    afterNextRender(
+      {
+        write: () => {
+          window.scrollTo({ top: this.listState.scrollY, behavior: 'instant' });
+          history.scrollRestoration = 'auto';
+        },
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Carga el índice; ignora repeticiones mientras hay una lectura pendiente. */
@@ -146,15 +168,18 @@ export class BlogListPage {
     const isRetry = !!this.errorMessage();
     this.isLoading.set(true);
 
-    this.blogContent
-      .getPosts()
+    // El listado ya leído se pinta en el acto: sin eso no hay altura donde volver.
+    const cached = this.listState.posts;
+    (cached ? of(cached) : this.blogContent.getPosts())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (posts) => {
+          this.listState.posts = posts;
           this.posts.set(posts);
           this.errorMessage.set('');
           this.hasLoaded.set(true);
           this.isLoading.set(false);
+          if (this.returningFromPost) this.restoreScroll();
           this.analytics.trackEvent('view_blog_index', {
             post_count: posts.length,
           });
@@ -243,7 +268,13 @@ export class BlogListPage {
     });
   }
 
-  trackPostClick(post: BlogPostSummary, position: number): void {
+  trackPostClick(post: BlogPostSummary, position: number, event?: MouseEvent): void {
+    // Con modificadores el artículo se abre en otra pestaña y este listado no se mueve.
+    if (!event?.ctrlKey && !event?.metaKey && !event?.shiftKey) {
+      this.listState.scrollY = window.scrollY;
+      // El navegador guardaría la posición ya subida al inicio por el artículo y la pisaría al volver.
+      history.scrollRestoration = 'manual';
+    }
     this.analytics.trackEvent('click_blog_post_card', {
       post_slug: post.slug,
       post_title: post.title,
@@ -283,7 +314,8 @@ export class BlogListPage {
             if (!card.isConnected || (!x && !y)) continue;
             const animation = card.animate(
               [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }],
-              { duration: 300, easing: 'ease-in-out' },
+              // Los mismos valores que --motion-ease-travel.
+              { duration: 300, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
             );
             this.reorderAnimations.set(card, animation);
           }

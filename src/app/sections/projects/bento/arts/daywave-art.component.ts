@@ -92,8 +92,8 @@ import { Component } from '@angular/core';
       margin: 3% 0;
       border-radius: 50%;
       box-shadow: 0 0 0 1px var(--bn-edge);
-      transform: translateX(calc(36% + var(--bn-on) * 5%)) rotate(calc(var(--bn-on) * 70deg));
-      transition: transform 1.1s cubic-bezier(0.2, 0, 0, 1);
+      transform: translateX(calc(36% + var(--bn-on) * 9%)) rotate(calc(var(--bn-on) * 120deg));
+      transition: transform var(--bn-dur) var(--bn-ease);
     }
     .vinyl__body {
       fill: var(--bn-record);

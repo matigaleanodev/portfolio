@@ -68,7 +68,7 @@ import { Component } from '@angular/core';
       stroke-linejoin: round;
       opacity: 0.55;
       transform: rotate(calc(var(--bn-on) * 4deg));
-      transition: transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform calc(var(--bn-dur) * 1.5) var(--bn-ease);
     }
     .shots {
       position: absolute;
@@ -95,7 +95,7 @@ import { Component } from '@angular/core';
       left: 4%;
       width: min(68%, 34rem);
       transform: translateY(calc(var(--bn-on) * -4px));
-      transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform var(--bn-dur) var(--bn-ease);
     }
     .phone {
       top: 20%;
@@ -103,7 +103,8 @@ import { Component } from '@angular/core';
       width: min(19%, 9.5rem);
       border-radius: 1.125rem;
       transform: translateY(calc(var(--bn-on) * 5px));
-      transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform var(--bn-dur) var(--bn-ease);
+      transition-delay: calc(var(--bn-on) * 150ms);
     }
     figcaption {
       position: absolute;

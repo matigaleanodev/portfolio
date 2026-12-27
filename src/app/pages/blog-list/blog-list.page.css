@@ -128,6 +128,14 @@
   color: var(--color-accent);
   font-weight: 600;
 }
+.blog-card__arrow {
+  display: inline-block;
+  transition: translate var(--motion-duration-base) var(--motion-ease-out);
+}
+.blog-card:hover .blog-card__arrow,
+.blog-card:has(a:focus-visible) .blog-card__arrow {
+  translate: var(--motion-distance-sm) 0;
+}
 /* Durante la carga reserva una pantalla para que la suscripción y el pie no salten. */
 .blog-results.blog-results--loading {
   min-height: 100vh;

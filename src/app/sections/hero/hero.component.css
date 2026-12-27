@@ -59,6 +59,14 @@
 .hero-scroll {
   grid-area: 3 / 1;
 }
+/* La flecha insinúa el recorrido solo cuando se la apunta. */
+.hero-scroll lucide-icon {
+  transition: translate var(--motion-duration-base) var(--motion-ease-out);
+}
+.hero-scroll:hover lucide-icon,
+.hero-scroll:focus-visible lucide-icon {
+  translate: 0 var(--motion-distance-sm);
+}
 .hero-scroll {
   display: grid;
   place-items: center;

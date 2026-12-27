@@ -37,12 +37,14 @@
       <span class="brand__name">Matias Galeano</span>
     </a>
 
-    <nav class="header-nav" aria-label="Navegación principal">
+    <nav #nav class="header-nav" aria-label="Navegación principal">
+      <span class="header-nav__pill" aria-hidden="true"></span>
       <a
         routerLink="/"
         [routerLinkActiveOptions]="{ exact: true }"
         routerLinkActive="is-active"
         #homeLink="routerLinkActive"
+        (isActiveChange)="placePill()"
         [attr.aria-current]="homeLink.isActive ? 'page' : null"
       >
         Inicio
@@ -51,6 +53,7 @@
         routerLink="/blog"
         routerLinkActive="is-active"
         #blogLink="routerLinkActive"
+        (isActiveChange)="placePill()"
         [attr.aria-current]="blogLink.isActive ? 'page' : null"
       >
         Blog
