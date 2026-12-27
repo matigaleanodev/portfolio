@@ -70,6 +70,7 @@ export class BlogListPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly reorderAnimations = new WeakMap<HTMLElement, Animation>();
   private reorderScheduled = false;
+  private returningFromPost = false;
 
   protected readonly successIcon = CircleCheck;
   protected readonly errorIcon = CircleAlert;
@@ -138,15 +139,15 @@ export class BlogListPage {
       type: 'website',
     });
 
+    const from = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString() ?? '';
+    this.returningFromPost = from.startsWith('/blog/') && from !== '/blog/unsubscribe';
     this.loadPosts();
-    this.restoreScroll();
   }
 
   /** Al volver de un artículo, el listado reaparece donde se lo estaba leyendo. */
   private restoreScroll(): void {
-    const from = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString() ?? '';
-    if (!from.startsWith('/blog/') || from === '/blog/unsubscribe') return;
-    // Fase de escritura: queda aplicado antes de que la transición capture la vista nueva.
+    this.returningFromPost = false;
+    // Fase de escritura: con el listado en memoria queda aplicado antes de que la transición capture.
     afterNextRender(
       {
         write: () => {
@@ -178,6 +179,7 @@ export class BlogListPage {
           this.errorMessage.set('');
           this.hasLoaded.set(true);
           this.isLoading.set(false);
+          if (this.returningFromPost) this.restoreScroll();
           this.analytics.trackEvent('view_blog_index', {
             post_count: posts.length,
           });
