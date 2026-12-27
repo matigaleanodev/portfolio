@@ -5,12 +5,7 @@
 <div class="app-shell" [attr.inert]="chatModal() ? '' : null">
   <app-header />
 
-  <div
-    id="main-content"
-    class="app-view"
-    tabindex="-1"
-    [class.app-view--transition]="routeTransitionActive()"
-  >
+  <div id="main-content" class="app-view" tabindex="-1">
     <router-outlet />
   </div>
 

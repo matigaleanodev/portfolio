@@ -54,7 +54,7 @@ import { Component } from '@angular/core';
       color: var(--bn-paper-light);
       box-shadow: 0 0.25rem 1rem rgb(37 33 30 / 0.18);
       transform: rotate(-1.6deg) translateY(calc(var(--bn-on) * -3px));
-      transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform calc(var(--bn-dur) * 0.6) var(--bn-ease);
     }
     .cutout__meta {
       font: 400 0.75rem/1.4 var(--font-mono);
@@ -86,7 +86,7 @@ import { Component } from '@angular/core';
       background: linear-gradient(var(--bn-highlight), var(--bn-highlight)) 0 85% /
         calc(60% + var(--bn-on) * 40%) 70% no-repeat;
       color: inherit;
-      transition: background-size 0.6s cubic-bezier(0.2, 0, 0, 1);
+      transition: background-size calc(var(--bn-dur) * 1.3) var(--bn-ease);
     }
     .hand {
       position: absolute;
@@ -133,7 +133,8 @@ import { Component } from '@angular/core';
       text-align: center;
       box-shadow: 0 0.25rem 0.75rem rgb(37 33 30 / 0.22);
       transform: rotate(calc(3.5deg - var(--bn-on) * 3deg));
-      transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform calc(var(--bn-dur) * 0.7) var(--bn-ease);
+      transition-delay: calc(var(--bn-on) * 500ms);
     }
     .tag {
       position: absolute;

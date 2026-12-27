@@ -97,6 +97,12 @@ export class BlogPostPage {
           // Al llegar navegando se empieza arriba; conservar el scroll anterior desplaza la carga.
           if (isPlatformBrowser(this.platformId) && this.router.navigated) {
             window.scrollTo({ top: 0, behavior: 'instant' });
+            // La entrada del artículo hereda el modo manual del listado: se devuelve al navegador
+            // para que una recarga conserve la posición de lectura.
+            afterNextRender(
+              { write: () => (history.scrollRestoration = 'auto') },
+              { injector: this.injector },
+            );
           }
 
           // El error se atrapa por lectura: una ruta inexistente no corta la navegación siguiente.

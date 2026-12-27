@@ -63,7 +63,13 @@ import { Component } from '@angular/core';
       stroke-width: 1.5;
       opacity: 0.45;
       transform: translateX(calc(var(--bn-on) * -9%));
-      transition: transform 1.4s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform var(--bn-dur) var(--bn-ease);
+    }
+    /* La segunda ola va a contramano de la primera. */
+    .swell path:last-child {
+      translate: calc(var(--bn-on) * 36px) 0;
+      transition: translate var(--bn-dur) var(--bn-ease);
+      transition-delay: calc(var(--bn-on) * 200ms);
     }
     .shot {
       position: absolute;
@@ -72,7 +78,7 @@ import { Component } from '@angular/core';
       width: min(88%, 30rem);
       margin: 0;
       transform: translateX(-50%) translateY(calc(var(--bn-on) * -6px));
-      transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+      transition: transform calc(var(--bn-dur) * 0.75) var(--bn-ease);
     }
     .shot img {
       display: block;

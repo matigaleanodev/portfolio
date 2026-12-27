@@ -1,6 +1,6 @@
 ---
 name: Índigo de taller
-revision: 7
+revision: 8
 description: Visual system of matiasgaleano.dev, light and dark.
 colors:
   light-canvas: '#F3F4F7'
@@ -248,7 +248,7 @@ components:
 
 [Español](DESIGN.es.md)
 
-Revision 7. This repository is the source of the visual decisions of the ecosystem; other repositories adapt a numbered revision and do not redefine it. Any change to a token or a mandatory rule increases the revision. The token front matter lives in this file.
+Revision 8. This repository is the source of the visual decisions of the ecosystem; other repositories adapt a numbered revision and do not redefine it. Any change to a token or a mandatory rule increases the revision. The token front matter lives in this file.
 
 **MUST** rules are acceptance criteria. **SHOULD** rules are recommendations that may be deviated from with a recorded reason. Values marked _derived_ complete the base palette and identity; see Value origin.
 
@@ -697,7 +697,7 @@ The home projects section is an asymmetric Bento Grid of individually composed c
 - Home cards show no technology chips. They show a single discreet line with the first three technologies of the project, set in the voice of each card (serif italic for Daywave, handwriting for Foodly Notes and Matinotas, mono for Nora and Arturia), with the full stack on the project detail page.
 - The skip link stays outside the viewport and transparent until it receives focus; it is never visible during normal navigation, and an end-to-end test covers it.
 - Grid: one column below 640px, six columns from 640px and twelve from 960px. Source order is the priority order, so reading and keyboard order are semantic.
-- Interaction follows Cards and tags: one stretched “Ver proyecto {name}” link, border to `accent` on hover, ring around the card on focus, no lift or scale. Each art may add one subtle hover or focus response specific to the product (vinyl rotation, highlighter, zoom). `prefers-reduced-motion` disables it.
+- Interaction follows Cards and tags: one stretched “Ver proyecto {name}” link, border to `accent` on hover, ring around the card on focus, no lift or scale. Each art may add one subtle hover, focus or press response specific to the product (vinyl rotation, second swell, the quote straightening into “Enviado”, highlighter, zoom). `prefers-reduced-motion` disables it.
 
 ### Pages: blog list
 
@@ -706,7 +706,7 @@ The home projects section is an asymmetric Bento Grid of individually composed c
 - One column below 960px, two from 960px, 24px gap; cards in a row stretch and align the last line.
 - Search and order precede results, with a polite result count; zero, one and many results are designed states. Subscription follows the list.
 
-- The sort options are centered radio labels of equal width and height, with no icon slot. Both fit the longer label and keep their dimensions on selection. The selected option uses the accent background, text and border treatments. Reordering moves the existing cards individually over 300ms and continues from their visible positions on interruption. Reduced motion applies the order immediately.
+- The sort options are centered radio labels of equal width and height, with no icon slot. Both fit the longer label and keep their dimensions on selection. The selected option uses the accent background, text and border treatments. Reordering moves the existing cards individually over 300ms with `ease-travel` and continues from their visible positions on interruption. Reduced motion applies the order immediately.
 
 ### Pages: article
 
@@ -719,10 +719,40 @@ The home projects section is an asymmetric Bento Grid of individually composed c
 
 ### Motion
 
-- Motion answers an action: state changes 150ms, panel and toast entrance 200ms with opacity and up to 8px translate. Easing `cubic-bezier(0.2, 0, 0, 1)`.
-- Internal anchors and “Volver arriba” use native smooth scrolling. The page avoids entrance animations on initial load or on scroll, initial opacity of 0, blur, hover scaling and looping decoration. Only progress indicators loop.
-- The existing route transition remains for navigations after the first one and never runs on initial load.
-- `prefers-reduced-motion: reduce`: no route transition, translate, smooth scroll or looping animation; changes are instant and progress is conveyed by text.
+Motion is allowed when it helps the visitor follow the path: where they came from, what just changed, what answers to them. Prefer native CSS, View Transitions and the Angular router; no animation dependency.
+
+| Token           | Value                            | Use                                            |
+| --------------- | -------------------------------- | ---------------------------------------------- |
+| `duration-fast` | 150ms                            | Exits                                          |
+| `duration-base` | 250ms                            | Hover responses; leading edge of the indicator |
+| `duration-slow` | 400ms                            | View change, section reveal, trailing edge     |
+| `ease-out`      | `cubic-bezier(0.22, 1, 0.36, 1)` | Arrivals                                       |
+| `ease-in`       | `cubic-bezier(0.4, 0, 1, 1)`     | Exits                                          |
+| `ease-travel`   | `cubic-bezier(0.5, 0, 0.2, 1)`   | Things that move from one place to another     |
+| `distance-sm`   | 8px                              | Arrows and non-lateral view changes            |
+| `distance-md`   | 16px                             | Section reveal                                 |
+| `distance-view` | 40–96px, fluid                   | Home and Blog, side by side                    |
+
+Tokens are CSS custom properties (`--motion-*`). Control state changes keep 150ms and panel and toast entrances 200ms with `cubic-bezier(0.2, 0, 0, 1)`.
+
+- **Views.** Home and Blog sit side by side: going to Blog, Home leaves to the left and Blog enters from the right; going back mirrors it. An article continues that axis: it enters from the right, and the list returns from the left at the same reading position. Any other route change fades with an 8px rise. Anchors and same-view changes do not animate. The header stays still.
+- **Selector.** One indicator is shared by both options. Its leading edge arrives first and the trailing edge follows, so it stretches and recovers its width in step with the view change. Resizing and the first placement do not animate.
+- **Sections.** A section, project card or blog card still below the fold may appear once, fading with 16px of travel; neighbors stagger by 80ms at most. Bento cards use their own duration and travel. What is visible on arrival, the article body and focused content are never hidden, and nothing replays.
+- **Microinteractions.** Arrows nudge in their direction; each Bento art answers in its own way and at its own pace (table below).
+  **Bento hierarchy.** Priority sets how long and how far: the higher the card, the slower and wider. Delays apply only on the way in.
+
+| Card         | Appearance           | Response | Gesture                                     |
+| ------------ | -------------------- | -------- | ------------------------------------------- |
+| Daywave      | 900ms, 32px up       | 1600ms   | The record spins up and comes out           |
+| Modo Playa   | 800ms, from the left | 1400ms   | Two swells, the second 200ms later          |
+| Nora         | 700ms, 20px up       | 800ms    | The quote straightens, then “Enviado” rises |
+| Foodly Notes | 650ms, slight turn   | 900ms    | Pink stroke, then a soft zoom with give     |
+| Matinotas    | 550ms, opposite turn | 700ms    | Highlighter drawn, then the sticky note     |
+| Arturia      | 500ms, 8px up        | 600ms    | Desktop shot, then phone                    |
+
+- The initial load is never animated. Prerendered content is visible without JavaScript.
+- MUST NOT use blur, hover scaling or lift of the control itself, looping decoration (only progress indicators loop), layout shifts or effects that repeat on every scroll.
+- `prefers-reduced-motion: reduce`: no view transition, reveal, travel, smooth scroll or looping animation; changes are instant and progress is conveyed by text.
 
 ### Accessibility
 

@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import { ProjectsComponent } from './projects.component';
+import { RevealDirective } from '../../ui/reveal.directive';
 import { Project } from '../../models/project.model';
 import { ProjectContentService } from '../../services/project-content.service';
 
@@ -53,7 +54,7 @@ describe('ProjectsComponent', () => {
     })
       .overrideComponent(ProjectsComponent, {
         set: {
-          imports: [BentoCardStubComponent],
+          imports: [BentoCardStubComponent, RevealDirective],
         },
       })
       .compileComponents();

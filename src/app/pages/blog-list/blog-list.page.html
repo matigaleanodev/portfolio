@@ -96,7 +96,7 @@
     } @else if (filteredPosts().length) {
       <div class="blog-cards-grid">
         @for (post of filteredPosts(); track post.slug; let i = $index) {
-          <article class="blog-card">
+          <article class="blog-card" [appReveal]="$odd ? 80 : 0">
             <p class="blog-card__meta">
               <time [attr.datetime]="post.date">{{
                 post.date | date: 'd MMM y' : '' : 'es-AR'
@@ -113,7 +113,7 @@
               <a
                 class="blog-card__link"
                 [routerLink]="['/blog', post.slug]"
-                (click)="trackPostClick(post, i + 1)"
+                (click)="trackPostClick(post, i + 1, $event)"
                 >{{ post.title }}</a
               >
             </h2>
@@ -125,7 +125,9 @@
               }
             </ul>
 
-            <span class="blog-card__cta" aria-hidden="true">Leer post →</span>
+            <span class="blog-card__cta" aria-hidden="true"
+              >Leer post <span class="blog-card__arrow">→</span></span
+            >
           </article>
         }
       </div>
@@ -147,7 +149,7 @@
   </section>
 
   <section class="page-container blog-subscription-surface">
-    <aside class="blog-toolbar__subscribe" aria-label="Suscripción al blog">
+    <aside appReveal class="blog-toolbar__subscribe" aria-label="Suscripción al blog">
       <div class="blog-toolbar__subscribe-copy">
         <h2>Recibí nuevos posts sin perder el hilo.</h2>
         <p>Un mail por publicación. Arquitectura, backend, cloud y producto.</p>

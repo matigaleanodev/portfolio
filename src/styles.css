@@ -37,6 +37,17 @@
   --shadow-overlay: 0 12px 32px -12px rgb(15 20 28 / 0.35);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
+  /* Motion: ver DESIGN.md, "Motion". */
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 250ms;
+  --motion-duration-slow: 400ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-travel: cubic-bezier(0.5, 0, 0.2, 1);
+  --motion-distance-sm: 0.5rem;
+  --motion-distance-md: 1rem;
+  --motion-distance-view: clamp(2.5rem, 8vw, 6rem);
+
   --font-sans: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
 }
@@ -111,33 +122,105 @@ body {
   color: var(--color-text);
 }
 
-@keyframes routeContentIn {
-  0% {
-    opacity: 0.01;
-    transform: translateY(18px) scale(0.992);
-    filter: blur(10px);
+/* Aparición única de secciones (RevealDirective). */
+.reveal-pending {
+  opacity: 0;
+}
+.reveal-in {
+  animation: reveal var(--motion-duration-slow) var(--motion-ease-out) backwards;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance-md);
   }
-
-  55% {
+}
+@media print {
+  .reveal-pending {
     opacity: 1;
-    transform: translateY(-2px) scale(1);
-    filter: blur(0);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
-@keyframes routeVeilIn {
-  0% {
-    opacity: 0.28;
-  }
-
-  100% {
+/*
+ * Transición entre vistas (View Transitions del router). Los nombres existen solo mientras se
+ * navega. El encabezado se pinta en vivo, así el indicador del selector se mueve a la par.
+ */
+html[data-nav] .header-shell {
+  view-transition-name: site-header;
+}
+html[data-nav] .app-view {
+  view-transition-name: page-view;
+  background: var(--color-canvas);
+}
+html[data-nav] .btn--launcher {
+  view-transition-name: chat-launcher;
+}
+html[data-nav] .chat-widget {
+  view-transition-name: chat-panel;
+}
+html[data-nav] .toast {
+  view-transition-name: toast;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--motion-duration-slow);
+  animation-timing-function: var(--motion-ease-out);
+}
+::view-transition-group(page-view),
+::view-transition-group(site-header) {
+  animation: none;
+}
+::view-transition-group(site-header) {
+  z-index: 1;
+}
+::view-transition-group(chat-launcher),
+::view-transition-group(chat-panel),
+::view-transition-group(toast) {
+  z-index: 2;
+}
+::view-transition-old(root),
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(root),
+::view-transition-new(site-header) {
+  animation: none;
+}
+html[data-nav] {
+  --view-x: 0px;
+  --view-y: 0px;
+}
+html[data-nav='forward'] {
+  --view-x: var(--motion-distance-view);
+}
+html[data-nav='back'] {
+  --view-x: calc(-1 * var(--motion-distance-view));
+}
+html[data-nav='page'] {
+  --view-y: var(--motion-distance-sm);
+}
+::view-transition-old(page-view) {
+  /* Si la vista nueva cambió el scroll, la anterior se queda donde se la estaba leyendo. */
+  transform: translateY(var(--view-scroll-shift, 0px));
+  animation: view-out var(--motion-duration-fast) var(--motion-ease-in) both;
+}
+::view-transition-new(page-view) {
+  /* Entra cuando la anterior ya salió: las dos vistas nunca se leen superpuestas. */
+  animation: view-in var(--motion-duration-base) var(--motion-ease-out) var(--motion-duration-fast)
+    both;
+}
+@keyframes view-out {
+  to {
     opacity: 0;
+    translate: calc(-1 * var(--view-x)) 0;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    translate: var(--view-x) var(--view-y);
   }
 }
 

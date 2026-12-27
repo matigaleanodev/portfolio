@@ -2,7 +2,7 @@
 
 [English](DESIGN.md)
 
-Revisión 7. Este repositorio es la fuente de las decisiones visuales del ecosistema; los demás repositorios adaptan una revisión numerada y no la redefinen. Todo cambio de token o de regla obligatoria incrementa la revisión. Los tokens en formato legible por herramientas están en el encabezado de [DESIGN.md](DESIGN.md).
+Revisión 8. Este repositorio es la fuente de las decisiones visuales del ecosistema; los demás repositorios adaptan una revisión numerada y no la redefinen. Todo cambio de token o de regla obligatoria incrementa la revisión. Los tokens en formato legible por herramientas están en el encabezado de [DESIGN.md](DESIGN.md).
 
 Las reglas **DEBE** son criterios de aceptación. Las reglas **CONVIENE** son recomendaciones que admiten desvíos con motivo registrado. Los valores _derivados_ completan la paleta base y la identidad; ver Origen de los valores.
 
@@ -451,7 +451,7 @@ La sección de proyectos de la portada es un Bento Grid asimétrico de tarjetas 
 - Las tarjetas de la portada no muestran etiquetas de tecnología. Muestran una única línea discreta con las tres primeras tecnologías del proyecto, con la voz de cada card (serif cursiva en Daywave, manuscrita en Foodly Notes y Matinotas, monoespaciada en Nora y Arturia); el stack completo queda en la ficha del proyecto.
 - El enlace «Saltar al contenido principal» permanece fuera del viewport y transparente hasta recibir el foco; nunca se ve durante la navegación normal y una prueba e2e lo cubre.
 - Grilla: una columna bajo 640px, seis columnas desde 640px y doce desde 960px. El orden del código es el orden de prioridad, así que la lectura y el teclado son semánticos.
-- La interacción sigue Tarjetas y etiquetas: un solo enlace estirado «Ver proyecto {nombre}», borde a `accent` en hover, anillo alrededor de la tarjeta en foco, sin elevación ni escala. Cada ilustración puede sumar una respuesta sutil y propia del producto (giro del vinilo, resaltador, zoom). `prefers-reduced-motion` la desactiva.
+- La interacción sigue Tarjetas y etiquetas: un solo enlace estirado «Ver proyecto {nombre}», borde a `accent` en hover, anillo alrededor de la tarjeta en foco, sin elevación ni escala. Cada ilustración puede sumar una respuesta sutil y propia del producto al hover, foco o toque (giro del vinilo, segunda ola, la hoja que se endereza y pasa a «Enviado», resaltador, zoom). `prefers-reduced-motion` la desactiva.
 
 ### Páginas: listado del blog
 
@@ -460,7 +460,7 @@ La sección de proyectos de la portada es un Bento Grid asimétrico de tarjetas 
 - Una columna bajo 960px, dos desde 960px, separación de 24px; las tarjetas de una fila se estiran y alinean la última línea.
 - Búsqueda y orden preceden a los resultados, con recuento anunciado de forma `polite`; cero, uno y varios resultados son estados diseñados. La suscripción va después del listado.
 
-- Las opciones de orden son radios sin espacio para iconos, con rótulos centrados e iguales en ancho y alto. Ambos se ajustan al rótulo más largo y mantienen sus dimensiones al seleccionar. La selección se distingue por el fondo, el texto y el borde de acento. El orden anima cada tarjeta existente durante 300ms y continúa desde la posición visible si se invierte. Con movimiento reducido, el orden se aplica de inmediato.
+- Las opciones de orden son radios sin espacio para iconos, con rótulos centrados e iguales en ancho y alto. Ambos se ajustan al rótulo más largo y mantienen sus dimensiones al seleccionar. La selección se distingue por el fondo, el texto y el borde de acento. El orden anima cada tarjeta existente durante 300ms con `ease-travel` y continúa desde la posición visible si se invierte. Con movimiento reducido, el orden se aplica de inmediato.
 
 ### Páginas: artículo
 
@@ -473,10 +473,40 @@ La sección de proyectos de la portada es un Bento Grid asimétrico de tarjetas 
 
 ### Movimiento
 
-- El movimiento responde a una acción: cambios de estado 150ms, entrada de panel y toast 200ms con opacidad y hasta 8px de desplazamiento. Curva `cubic-bezier(0.2, 0, 0, 1)`.
-- Los enlaces a anclas internas y «Volver arriba» usan desplazamiento suave nativo. No se aplican animaciones de entrada en la carga inicial ni activadas por el desplazamiento, opacidad inicial de 0, blur, escala en hover o decoración en bucle. Sólo los indicadores de progreso se repiten.
-- La transición de ruta vigente se mantiene en las navegaciones posteriores a la primera y nunca corre en la carga inicial.
-- `prefers-reduced-motion: reduce`: sin transición de ruta, desplazamientos, scroll suave ni animaciones en bucle; los cambios son instantáneos y el progreso se comunica con texto.
+El movimiento se permite cuando ayuda a seguir el recorrido: de dónde se viene, qué cambió, qué responde. Se prioriza CSS nativo, View Transitions y el router de Angular; sin dependencias de animación.
+
+| Token           | Valor                            | Uso                                                  |
+| --------------- | -------------------------------- | ---------------------------------------------------- |
+| `duration-fast` | 150ms                            | Salidas                                              |
+| `duration-base` | 250ms                            | Respuestas de hover; borde delantero del indicador   |
+| `duration-slow` | 400ms                            | Cambio de vista, aparición de sección, borde trasero |
+| `ease-out`      | `cubic-bezier(0.22, 1, 0.36, 1)` | Llegadas                                             |
+| `ease-in`       | `cubic-bezier(0.4, 0, 1, 1)`     | Salidas                                              |
+| `ease-travel`   | `cubic-bezier(0.5, 0, 0.2, 1)`   | Lo que se desplaza de un lugar a otro                |
+| `distance-sm`   | 8px                              | Flechas y cambios de vista no laterales              |
+| `distance-md`   | 16px                             | Aparición de secciones                               |
+| `distance-view` | 40–96px, fluido                  | Inicio y Blog, lado a lado                           |
+
+Los tokens son propiedades CSS (`--motion-*`). Los cambios de estado de controles mantienen 150ms y las entradas de panel y toast 200ms con `cubic-bezier(0.2, 0, 0, 1)`.
+
+- **Vistas.** Inicio y Blog están lado a lado: al ir al Blog, Inicio sale hacia la izquierda y Blog entra desde la derecha; al volver, a la inversa. Un artículo sigue ese eje: entra desde la derecha y el listado vuelve desde la izquierda en la misma posición de lectura. Cualquier otro cambio de ruta funde con una subida de 8px. Las anclas y los cambios dentro de la misma vista no se animan. El encabezado queda quieto.
+- **Selector.** Las dos opciones comparten un indicador. El borde delantero llega primero y el trasero lo sigue: se estira y recupera su ancho al compás del cambio de vista. El redimensionado y la primera ubicación no se animan.
+- **Secciones.** Una sección, ficha de proyecto o tarjeta del blog que todavía está debajo del pliegue puede aparecer una vez, fundiendo con 16px de recorrido; el escalonado entre vecinas no supera los 80ms. Las fichas del Bento usan su propia duración y recorrido. Lo visible al llegar, el cuerpo de un artículo y el contenido con foco nunca se ocultan, y nada se repite.
+- **Microinteracciones.** Las flechas avanzan en su dirección; cada arte del Bento responde a su manera y a su ritmo (tabla de abajo).
+  **Jerarquía del Bento.** La prioridad define cuánto dura y cuánto recorre: a más arriba, más lento y amplio. Los retardos se aplican sólo al entrar.
+
+| Tarjeta      | Aparición                 | Respuesta | Gesto                                         |
+| ------------ | ------------------------- | --------- | --------------------------------------------- |
+| Daywave      | 900ms, sube 32px          | 1600ms    | El disco toma impulso y asoma                 |
+| Modo Playa   | 800ms, desde la izquierda | 1400ms    | Dos olas, la segunda 200ms después            |
+| Nora         | 700ms, sube 20px          | 800ms     | La hoja se endereza y luego sube «Enviado»    |
+| Foodly Notes | 650ms, leve giro          | 900ms     | Trazo rosa y zoom suave con rebote mínimo     |
+| Matinotas    | 550ms, giro inverso       | 700ms     | Se traza el resaltador y luego la nota        |
+| Arturia      | 500ms, sube 8px           | 600ms     | Captura de escritorio y luego la del teléfono |
+
+- La carga inicial nunca se anima. El contenido prerenderizado se ve sin JavaScript.
+- NO DEBE usarse blur, escala o elevación del propio control en hover, decoración en bucle (sólo los indicadores de progreso se repiten), saltos de layout ni efectos que se repitan en cada desplazamiento.
+- `prefers-reduced-motion: reduce`: sin transición de vista, apariciones, desplazamientos, scroll suave ni animaciones en bucle; los cambios son instantáneos y el progreso se comunica con texto.
 
 ### Accesibilidad
 

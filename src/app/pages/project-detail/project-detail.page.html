@@ -55,12 +55,12 @@
       </header>
 
       <div class="page-container project-detail">
-        <section class="project-decision">
+        <section class="project-decision" appReveal>
           <p class="project-label">Decisión principal</p>
           <h2 class="section-title">{{ current.primarySignal }}</h2>
         </section>
 
-        <div class="project-facts">
+        <div class="project-facts" appReveal>
           <section>
             <h2>Cómo se usa</h2>
             <p>{{ current.proof }}</p>
@@ -71,7 +71,7 @@
           </section>
         </div>
 
-        <section class="project-architecture">
+        <section class="project-architecture" appReveal>
           <h2>Arquitectura y tecnologías</h2>
           @if (current.stack.length) {
             <ul class="project-stack" aria-label="Tecnologías">
